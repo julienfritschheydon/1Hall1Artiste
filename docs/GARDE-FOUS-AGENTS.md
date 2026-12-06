@@ -171,7 +171,41 @@ Pratiques du guide comparées au dépôt :
 7. Le reste (socle client, règle sur les effets, fusion automatique) seulement
    après les étapes 1 à 3.
 
-## 7. Limites de cette analyse
+## 7. Planning d'exécution
+
+Chaque lot est une PR. Une seule PR de ce plan est en CI à la fois. Les tailles
+sont relatives (S, M, L) : elles ne sont pas des durées.
+
+| Lot | Contenu | Taille | Dépend de | Qui |
+|---|---|---|---|---|
+| 1 | Cliquet `no-explicit-any` et `eslint-disable`, suppression des 4 directives mortes | S | — | Agent ; relecture Julien |
+| 2 | Règle de frontière `src/**` → `api/**`, exception pour `*.test.ts` | S | — | Agent |
+| 3 | Test CI des règles Firebase avec l'émulateur | M | Mise en place de l'émulateur dans la CI | Agent en brouillon ; fusion par Julien (sensible) |
+| 4 | Cliquet sur `setTimeout`, liste d'exceptions dans un seul fichier | M | Validation des exceptions par Julien | Agent ; choix réservés proposés un par un |
+| 5 | `data-testid` sur les parcours critiques, puis carte des fonctionnalités | L | — | Agent |
+| 6 | Captures publiées sur la PR pour les écrans modifiés | M | Lot 5 souhaitable, non bloquant | Agent |
+| 7 | Socle client, règle sur les effets, fusion automatique | L | Lots 1 à 3 | Décision de Julien avant tout travail |
+
+Ordre de passage :
+
+- **Phase A** : lots 1 et 2, en parallèle. Ce sont les plus petits et ils
+  fixent la baseline du cliquet.
+- **Phase B** : lot 3, puis lot 4. Le lot 3 demande une mise en place de
+  l'émulateur ; le lot 4 demande la validation des exceptions.
+- **Phase C** : lots 5 et 6.
+- **Phase D** : lot 7, seulement si les phases A et B sont stables.
+
+Critère de fin de chaque lot : la CI passe sans test sauté, le cliquet ne
+régresse pas, et le compteur concerné figure dans le document.
+
+Points à trancher par Julien avant de démarrer :
+
+1. Faut-il bloquer les `any` dans `api/**` et `src/debug/**` comme aujourd'hui,
+   ou les intégrer au cliquet ?
+2. La liste des exceptions de minuteries (lot 4) est-elle correcte ?
+3. Le lot 7 reste-t-il dans le périmètre, ou est-il reporté ?
+
+## 8. Limites de cette analyse
 
 - Les comptages `grep` sont approximatifs : ils ne distinguent pas les
   `setTimeout` légitimes des autres. Seul le lint est exact.
