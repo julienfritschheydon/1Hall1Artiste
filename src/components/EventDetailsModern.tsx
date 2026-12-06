@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { TreasureButton } from "@/components/ui/TreasureButton";
 import { ActionButton } from "@/components/ui/ActionButton";
@@ -39,13 +39,33 @@ import { toast } from "@/components/ui/use-toast";
 import { createLogger } from "@/utils/logger";
 import { getBackgroundFallback } from "@/utils/backgroundUtils";
 import { getSavedEvents, saveEvent, removeSavedEvent } from "@/services/savedEvents";
-import { getEventsByLocation } from "@/data/events";
+import { useEvents } from "@/hooks/useData";
+import { neighboursByDay, type DayNeighbours } from "@/utils/neighborhood";
+import { timeWithoutDays } from "@/utils/groupEventsByDay";
 import { artists as fallbackArtists } from "@/data/artists";
 import { dataService } from "@/services/dataService";
 import { ShareButton } from "@/components/ShareButton";
 import { getLocationNameById } from "@/data/locations";
 import { buildShareUrl, buildApiShareUrl } from "@/utils/url";
 
+
+// Une ligne « Avant » / « Après » de la section d'un concert : un autre événement
+// du même lieu, présenté avec son horaire et son rôle par rapport à celui affiché.
+const NeighbourRow = ({ label, event }: { label: string; event: Event }) => (
+  <li className="flex gap-3 p-2 rounded-lg bg-white/60">
+    <span className="w-14 flex-shrink-0 text-xs font-semibold text-gray-700">
+      {timeWithoutDays(event.time)}
+    </span>
+    <div className="min-w-0">
+      <div className="font-medium text-sm text-[#1a2138]">{event.artistName || event.title}</div>
+      <div className="text-xs text-gray-600">{label}</div>
+    </div>
+  </li>
+);
+
+// Jours de présence d'une exposition, en clair (« samedi et dimanche »).
+const daysText = (days: Event["days"]): string =>
+  days.length > 1 ? "samedi et dimanche" : days[0] ?? "";
 
 interface EventDetailsProps {
   event: Event | null;
@@ -125,11 +145,31 @@ export const EventDetailsNew = ({
 }: EventDetailsProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  // Programme complet (même source que la carte) : l'ancien accès statique
+  // renvoyait toujours une liste vide en production.
+  const { events: allEvents } = useEvents();
 
   const [savedEvents, setSavedEvents] = useState<Event[]>([]);
   const [calendarSupported, setCalendarSupported] = useState<boolean>(false);
-  const [relatedEvents, setRelatedEvents] = useState<Event[]>([]);
   const [isSharing, setIsSharing] = useState(false);
+
+  // Autres événements du même lieu, et ce qui les relie à celui affiché.
+  const isExpo = event?.type === "exposition";
+  const sameLocationEvents = useMemo(
+    () =>
+      event?.locationId
+        ? allEvents.filter((e) => e.locationId === event.locationId && e.id !== event.id)
+        : [],
+    [event, allEvents]
+  );
+  const expoSiblings = useMemo(
+    () => (isExpo ? sameLocationEvents.filter((e) => e.type === "exposition") : []),
+    [isExpo, sameLocationEvents]
+  );
+  const neighbourDays: DayNeighbours[] = useMemo(
+    () => (event && !isExpo ? neighboursByDay(event, sameLocationEvents) : []),
+    [event, isExpo, sameLocationEvents]
+  );
   
   // Tracking: ouverture du panneau de détails
   useEffect(() => {
@@ -148,13 +188,6 @@ export const EventDetailsNew = ({
       const currentSavedEvents = getSavedEvents();
       setSavedEvents(currentSavedEvents);
       setCalendarSupported(isCalendarSupported());
-      
-      // Charger les événements liés au même lieu
-      if (event.locationId) {
-        const eventsAtSameLocation = getEventsByLocation(event.locationId)
-          .filter(e => e.id !== event.id);
-        setRelatedEvents(eventsAtSameLocation);
-      }
     }
   }, [event]);
   
@@ -505,7 +538,7 @@ export const EventDetailsNew = ({
             <div className="space-y-3 px-4">
               <div className="flex items-center text-sm text-gray-700">
                 <Calendar className="h-4 w-4 mr-3 flex-shrink-0 text-gray-600" />
-                <span>{event.time}</span>
+                <span>{isExpo ? `Horaires d'ouverture : ${event.time}` : event.time}</span>
               </div>
               <div className="flex items-center text-sm text-gray-700">
                 <MapPin className="h-4 w-4 mr-3 flex-shrink-0 text-gray-600" />
@@ -770,21 +803,55 @@ export const EventDetailsNew = ({
             );
           })()}
 
-          {/* Événements liés au même lieu */}
-          {relatedEvents.length > 0 && (
-            <div className="mb-6 p-4 bg-gray-50 rounded-xl">
-              <h3 className="font-semibold text-[#1a2138] mb-3 font-serif text-lg">
-                Autres événements à cet endroit
+          {/* Exposition : les autres expositions du même bâtiment */}
+          {isExpo && expoSiblings.length > 0 && (
+            <section className="mb-6 p-4 bg-gray-50 rounded-xl">
+              <h3 className="font-semibold text-[#1a2138] mb-1 font-serif text-lg">
+                Dans ce bâtiment
               </h3>
-              <div className="space-y-2">
-                {relatedEvents.map((relatedEvent) => (
-                  <div key={relatedEvent.id} className="text-sm text-gray-700 p-2 bg-white/50 rounded-lg">
-                    <div className="font-medium">{relatedEvent.title}</div>
-                    <div className="text-xs text-gray-500">{relatedEvent.artistName}</div>
+              <p className="text-xs text-gray-600 mb-3">
+                {expoSiblings.length} autre{expoSiblings.length > 1 ? "s" : ""} exposition{expoSiblings.length > 1 ? "s" : ""}
+              </p>
+              <ul className="space-y-2">
+                {expoSiblings.map((sibling) => (
+                  <li key={sibling.id} className="text-sm text-gray-700 p-2 bg-white/50 rounded-lg">
+                    <div className="font-medium">{sibling.artistName || sibling.title}</div>
+                    <div className="text-xs text-gray-600">
+                      {sibling.category || "Exposition"} · {daysText(sibling.days)}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Concert : ce qui se joue juste avant et juste après, au même endroit */}
+          {!isExpo && neighbourDays.length > 0 && (
+            <section className="mb-6 p-4 bg-gray-50 rounded-xl">
+              <h3 className="font-semibold text-[#1a2138] mb-3 font-serif text-lg">
+                Avant et après, à {getLocationNameById(event.locationId) || event.locationName}
+              </h3>
+              <div className="space-y-4">
+                {neighbourDays.map(({ day, before, after }) => (
+                  <div key={day}>
+                    <p className="text-xs font-bold text-[#1a2138] capitalize mb-1.5">{day}</p>
+                    <ul className="space-y-1">
+                      {before && <NeighbourRow label="Avant" event={before} />}
+                      <li className="flex gap-3 p-2 rounded-lg bg-amber-50 border-l-4 border-amber-400">
+                        <span className="w-14 flex-shrink-0 text-xs font-bold text-[#1a2138]">
+                          {timeWithoutDays(event.time)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-[#1a2138]">{event.artistName || event.title}</div>
+                          <div className="text-xs text-gray-700">Ce concert</div>
+                        </div>
+                      </li>
+                      {after && <NeighbourRow label="Après" event={after} />}
+                    </ul>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
         </div>

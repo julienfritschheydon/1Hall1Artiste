@@ -38,11 +38,15 @@ import { toursAtLocation } from "@/utils/tourLocation";
 import { groupToursByDayAndTime } from "@/utils/groupTours";
 import { groupEventsByDay, timeWithoutDays } from "@/utils/groupEventsByDay";
 import { EVENT_STATUS_LABELS, eventStatusToday } from "@/utils/eventSchedule";
+import { nearbyLocations, nextEvent } from "@/utils/neighborhood";
+import { getLocations } from "@/data/locations";
 import { Tour } from "@/types/visitTypes";
 
 interface LocationDetailsModernProps {
   location: Location;
   events: Event[];
+  /** Programme complet, pour afficher le prochain événement des bâtiments voisins. */
+  allEvents?: Event[];
   savedEventIds: string[];
   showLocationFeatures: boolean;
   navigableLocations?: Location[];
@@ -60,6 +64,7 @@ interface LocationDetailsModernProps {
 export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   location,
   events,
+  allEvents = [],
   savedEventIds,
   showLocationFeatures,
   navigableLocations = [],
@@ -87,6 +92,8 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   // dédié à l'ouverture de la fiche.
   const { tours: allTours, isLoading: visitsLoading } = useTours();
   const visits = toursAtLocation(allTours, location);
+  // Bâtiments à pied de celui-ci (coordonnées GPS existantes, durée estimée).
+  const nearby = nearbyLocations(location, getLocations());
 
   useEffect(() => {
     setIsLocSaved(isLocationSaved(location.id));
@@ -448,6 +455,35 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
                 ))}
               </div>
             </div>
+          )}
+
+          {/* Autour, à pied : bâtiments proches et leur prochain créneau */}
+          {nearby.length > 0 && (
+            <section className="mb-6" aria-labelledby="autour-a-pied">
+              <h3 id="autour-a-pied" className="font-semibold text-[#1a2138] mb-1 font-serif text-lg">
+                Autour, à pied
+              </h3>
+              <p className="text-xs text-gray-600 mb-3">Durées estimées, à allure de marche tranquille.</p>
+              <ul className="flex gap-2.5 overflow-x-auto pb-1">
+                {nearby.map(({ location: near, minutes }) => {
+                  const next = nextEvent(allEvents.filter((e) => e.locationId === near.id));
+                  return (
+                    <li
+                      key={near.id}
+                      className="flex-shrink-0 w-44 bg-white border border-gray-200 rounded-xl p-3"
+                    >
+                      <div className="text-xs font-semibold text-[#0f766e]">≈ {minutes} min à pied</div>
+                      <div className="font-semibold text-sm text-[#1a2138] mt-1">{near.name}</div>
+                      {next && (
+                        <div className="text-xs text-gray-600 mt-1">
+                          Prochain : {timeWithoutDays(next.time)} · {next.artistName || next.title}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           )}
 
           {/* Visites guidées partant de ce lieu */}

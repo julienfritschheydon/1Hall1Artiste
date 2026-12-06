@@ -656,6 +656,7 @@ const Map = ({ fullScreen = false }: MapProps) => {
         <LocationDetailsModern
           location={mapLocations.find(l => l.id === activeLocation)!}
           events={getLocationEvents(activeLocation)}
+          allEvents={allEvents}
           savedEventIds={savedEventIds}
           showLocationFeatures={showLocationFeatures}
           navigableLocations={navigableLocations}
