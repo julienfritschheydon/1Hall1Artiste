@@ -83,7 +83,13 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   isVisited
 }) => {
   const navigate = useNavigate();
-  
+
+  // Remonte la fiche en haut à chaque changement de bâtiment (voisin, swipe).
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [location.id]);
+
   // États pour le lecteur audio
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -180,6 +186,7 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
       <div 
+        ref={scrollRef}
         className="max-w-2xl w-full max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl relative bg-amber-50/95 backdrop-blur-sm"
         onClick={(e) => e.stopPropagation()}
       >

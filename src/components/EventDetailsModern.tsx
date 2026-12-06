@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { TreasureButton } from "@/components/ui/TreasureButton";
 import { ActionButton } from "@/components/ui/ActionButton";
@@ -184,6 +184,11 @@ export const EventDetailsNew = ({
   // Programme complet (même source que la carte) : l'ancien accès statique
   // renvoyait toujours une liste vide en production.
   const { events: allEvents } = useEvents();
+  // Remonte la fiche en haut à chaque changement d'événement (voisin, swipe).
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [event?.id]);
 
   const [savedEvents, setSavedEvents] = useState<Event[]>([]);
   const [calendarSupported, setCalendarSupported] = useState<boolean>(false);
@@ -418,6 +423,7 @@ export const EventDetailsNew = ({
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 z-[100] flex items-center justify-center p-4">
       <div 
+        ref={scrollRef}
         className="max-w-lg w-full max-h-[75vh] overflow-y-auto rounded-2xl shadow-2xl relative bg-amber-50/95 backdrop-blur-sm"
         onClick={(e) => e.stopPropagation()}
       >
