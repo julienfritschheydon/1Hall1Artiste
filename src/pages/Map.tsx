@@ -656,6 +656,7 @@ const Map = ({ fullScreen = false }: MapProps) => {
         <LocationDetailsModern
           location={mapLocations.find(l => l.id === activeLocation)!}
           events={getLocationEvents(activeLocation)}
+          allEvents={allEvents}
           savedEventIds={savedEventIds}
           showLocationFeatures={showLocationFeatures}
           navigableLocations={navigableLocations}
@@ -683,6 +684,11 @@ const Map = ({ fullScreen = false }: MapProps) => {
           onSelectEvent={(event) => {
             analytics.trackProgramInteraction(EventAction.EVENT_DETAILS, { event_id: event.id, source: 'map' });
             setSelectedEvent(event);
+          }}
+          onSelectLocation={(near) => {
+            const index = navigableLocations.findIndex((l) => l.id === near.id);
+            if (index !== -1) setLocationSwipeIndex(index);
+            setActiveLocation(near.id);
           }}
           onSelectTour={(tour) => {
             analytics.trackInteraction(EventAction.CLICK, 'tour_details', { tour_id: tour.id, source: 'map' });
@@ -716,6 +722,11 @@ const Map = ({ fullScreen = false }: MapProps) => {
           setHighlightedLocation(null); // Réinitialiser la mise en évidence
         }}
         source="map"
+        onSelectEvent={(next) => {
+          const index = navigableEvents.findIndex((e) => e.id === next.id);
+          if (index !== -1) setEventSwipeIndex(index);
+          setSelectedEvent(next);
+        }}
         navigableEvents={navigableEvents}
         currentIndex={eventSwipeIndex}
         onIndexChange={(newIndex) => {

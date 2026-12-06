@@ -38,11 +38,16 @@ import { toursAtLocation } from "@/utils/tourLocation";
 import { groupToursByDayAndTime } from "@/utils/groupTours";
 import { groupEventsByDay, timeWithoutDays } from "@/utils/groupEventsByDay";
 import { EVENT_STATUS_LABELS, eventStatusToday } from "@/utils/eventSchedule";
+import { nearbyLocations, nextEvent, startLabel } from "@/utils/neighborhood";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
+import { getLocations } from "@/data/locations";
 import { Tour } from "@/types/visitTypes";
 
 interface LocationDetailsModernProps {
   location: Location;
   events: Event[];
+  /** Programme complet, pour afficher le prochain événement des bâtiments voisins. */
+  allEvents?: Event[];
   savedEventIds: string[];
   showLocationFeatures: boolean;
   navigableLocations?: Location[];
@@ -52,6 +57,8 @@ interface LocationDetailsModernProps {
   onSaveEvent: (event: Event, e: React.MouseEvent) => void;
   onSelectEvent: (event: Event) => void;
   onSelectTour?: (tour: Tour) => void;
+  /** Ouvre un autre bâtiment (voisin à pied) dans cette même fiche. */
+  onSelectLocation?: (location: Location) => void;
   onMarkVisited: (visited: boolean) => void;
   onNavigate: () => void;
   isVisited: boolean;
@@ -60,6 +67,7 @@ interface LocationDetailsModernProps {
 export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   location,
   events,
+  allEvents = [],
   savedEventIds,
   showLocationFeatures,
   navigableLocations = [],
@@ -69,12 +77,19 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   onSaveEvent,
   onSelectEvent,
   onSelectTour,
+  onSelectLocation,
   onMarkVisited,
   onNavigate,
   isVisited
 }) => {
   const navigate = useNavigate();
-  
+
+  // Remonte la fiche en haut à chaque changement de bâtiment (voisin, swipe).
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [location.id]);
+
   // États pour le lecteur audio
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -87,6 +102,8 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   // dédié à l'ouverture de la fiche.
   const { tours: allTours, isLoading: visitsLoading } = useTours();
   const visits = toursAtLocation(allTours, location);
+  // Bâtiments à pied de celui-ci (coordonnées GPS existantes, durée estimée).
+  const nearby = nearbyLocations(location, getLocations());
 
   useEffect(() => {
     setIsLocSaved(isLocationSaved(location.id));
@@ -169,6 +186,7 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
       <div 
+        ref={scrollRef}
         className="max-w-2xl w-full max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl relative bg-amber-50/95 backdrop-blur-sm"
         onClick={(e) => e.stopPropagation()}
       >
@@ -448,6 +466,54 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
                 ))}
               </div>
             </div>
+          )}
+
+          {/* Autour, à pied : bâtiments proches et leur prochain créneau */}
+          {nearby.length > 0 && (
+            <section className="mb-6 p-4 bg-gray-50 rounded-xl" aria-labelledby="autour-a-pied">
+              <h3 id="autour-a-pied" className="font-semibold text-[#1a2138] mb-3 font-serif text-lg">
+                Autour, à pied
+              </h3>
+              <ul className="space-y-2">
+                {nearby.map(({ location: near, minutes }) => {
+                  const next = nextEvent(allEvents.filter((e) => e.locationId === near.id));
+                  const body = (
+                    <>
+                      <span className="w-14 flex-shrink-0 text-xs font-semibold text-[#0f766e] pt-0.5">
+                        ≈ {minutes} min
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-sm text-[#1a2138] break-words">{near.name}</span>
+                        {next && (
+                          <span className="block text-xs text-gray-600 mt-0.5 break-words">
+                            Prochain : {startLabel(next.time)} · {next.artistName || next.title}
+                          </span>
+                        )}
+                      </span>
+                      {onSelectLocation && (
+                        <ChevronRight className="h-4 w-4 mt-0.5 flex-shrink-0 text-gray-500" aria-hidden="true" />
+                      )}
+                    </>
+                  );
+                  const base = "flex w-full items-start gap-3 p-3 rounded-lg text-left bg-white/70";
+                  return (
+                    <li key={near.id}>
+                      {onSelectLocation ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectLocation(near)}
+                          className={`${base} hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2138]`}
+                        >
+                          {body}
+                        </button>
+                      ) : (
+                        <div className={base}>{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           )}
 
           {/* Visites guidées partant de ce lieu */}

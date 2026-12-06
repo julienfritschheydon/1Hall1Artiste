@@ -894,6 +894,11 @@ export default function SavedEvents() {
             setSelectedEvent(null);
           }}
           source="saved"
+          onSelectEvent={(next) => {
+            const index = savedEvents.findIndex((e) => e.id === next.id);
+            if (index !== -1) setEventSwipeIndex(index);
+            setSelectedEvent(next);
+          }}
           navigableEvents={savedEvents}
           currentIndex={eventSwipeIndex}
           onIndexChange={(newIndex) => {
