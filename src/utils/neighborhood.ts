@@ -9,6 +9,12 @@ import { Event } from "@/data/events";
 import { Location } from "@/data/locations";
 import { calculateDistance } from "@/utils/proximity";
 import { parseTimeRange, eventStatusToday, currentFestivalDay } from "@/utils/eventSchedule";
+import { timeWithoutDays } from "@/utils/groupEventsByDay";
+
+/** Heure de début seule, pour les listes serrées : « 18h30 - 20h00 » → « 18h30 ». */
+export function startLabel(time: string): string {
+  return timeWithoutDays(time).split(/\s*[-–]\s*/)[0];
+}
 
 /** Vitesse de marche moyenne utilisée pour l'estimation (≈ 4,8 km/h). */
 export const WALKING_SPEED_M_PER_MIN = 80;

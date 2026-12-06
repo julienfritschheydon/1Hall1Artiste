@@ -7,7 +7,16 @@ import {
   nextEvent,
   sortByDayAndStart,
   walkingMinutes,
+  startLabel,
 } from "@/utils/neighborhood";
+
+describe("startLabel", () => {
+  it("ne garde que l'heure de début", () => {
+    expect(startLabel("18h30 - 20h00")).toBe("18h30");
+    expect(startLabel("12h00 - 19h00, samedi")).toBe("12h00");
+    expect(startLabel("14:00 – 14:30")).toBe("14:00");
+  });
+});
 
 function evt(partial: Partial<Event>): Event {
   return {

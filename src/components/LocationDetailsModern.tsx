@@ -38,7 +38,8 @@ import { toursAtLocation } from "@/utils/tourLocation";
 import { groupToursByDayAndTime } from "@/utils/groupTours";
 import { groupEventsByDay, timeWithoutDays } from "@/utils/groupEventsByDay";
 import { EVENT_STATUS_LABELS, eventStatusToday } from "@/utils/eventSchedule";
-import { nearbyLocations, nextEvent } from "@/utils/neighborhood";
+import { nearbyLocations, nextEvent, startLabel } from "@/utils/neighborhood";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
 import { getLocations } from "@/data/locations";
 import { Tour } from "@/types/visitTypes";
 
@@ -56,6 +57,8 @@ interface LocationDetailsModernProps {
   onSaveEvent: (event: Event, e: React.MouseEvent) => void;
   onSelectEvent: (event: Event) => void;
   onSelectTour?: (tour: Tour) => void;
+  /** Ouvre un autre bâtiment (voisin à pied) dans cette même fiche. */
+  onSelectLocation?: (location: Location) => void;
   onMarkVisited: (visited: boolean) => void;
   onNavigate: () => void;
   isVisited: boolean;
@@ -74,6 +77,7 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
   onSaveEvent,
   onSelectEvent,
   onSelectTour,
+  onSelectLocation,
   onMarkVisited,
   onNavigate,
   isVisited
@@ -459,25 +463,44 @@ export const LocationDetailsModern: React.FC<LocationDetailsModernProps> = ({
 
           {/* Autour, à pied : bâtiments proches et leur prochain créneau */}
           {nearby.length > 0 && (
-            <section className="mb-6" aria-labelledby="autour-a-pied">
-              <h3 id="autour-a-pied" className="font-semibold text-[#1a2138] mb-1 font-serif text-lg">
+            <section className="mb-6 p-4 bg-gray-50 rounded-xl" aria-labelledby="autour-a-pied">
+              <h3 id="autour-a-pied" className="font-semibold text-[#1a2138] mb-3 font-serif text-lg">
                 Autour, à pied
               </h3>
-              <p className="text-xs text-gray-600 mb-3">Durées estimées, à allure de marche tranquille.</p>
-              <ul className="flex gap-2.5 overflow-x-auto pb-1">
+              <ul className="space-y-2">
                 {nearby.map(({ location: near, minutes }) => {
                   const next = nextEvent(allEvents.filter((e) => e.locationId === near.id));
+                  const body = (
+                    <>
+                      <span className="w-14 flex-shrink-0 text-xs font-semibold text-[#0f766e] pt-0.5">
+                        ≈ {minutes} min
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-sm text-[#1a2138] break-words">{near.name}</span>
+                        {next && (
+                          <span className="block text-xs text-gray-600 mt-0.5 break-words">
+                            Prochain : {startLabel(next.time)} · {next.artistName || next.title}
+                          </span>
+                        )}
+                      </span>
+                      {onSelectLocation && (
+                        <ChevronRight className="h-4 w-4 mt-0.5 flex-shrink-0 text-gray-500" aria-hidden="true" />
+                      )}
+                    </>
+                  );
+                  const base = "flex w-full items-start gap-3 p-3 rounded-lg text-left bg-white/70";
                   return (
-                    <li
-                      key={near.id}
-                      className="flex-shrink-0 w-44 bg-white border border-gray-200 rounded-xl p-3"
-                    >
-                      <div className="text-xs font-semibold text-[#0f766e]">≈ {minutes} min à pied</div>
-                      <div className="font-semibold text-sm text-[#1a2138] mt-1">{near.name}</div>
-                      {next && (
-                        <div className="text-xs text-gray-600 mt-1">
-                          Prochain : {timeWithoutDays(next.time)} · {next.artistName || next.title}
-                        </div>
+                    <li key={near.id}>
+                      {onSelectLocation ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectLocation(near)}
+                          className={`${base} hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2138]`}
+                        >
+                          {body}
+                        </button>
+                      ) : (
+                        <div className={base}>{body}</div>
                       )}
                     </li>
                   );

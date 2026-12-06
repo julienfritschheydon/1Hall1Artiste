@@ -311,6 +311,11 @@ const Program = () => {
         isOpen={!!selectedEvent}
         onClose={() => setSelectedEvent(null)}
         source="program"
+        onSelectEvent={(next) => {
+          const index = filteredEventsSorted.findIndex((e) => e.id === next.id);
+          if (index !== -1) setEventSwipeIndex(index);
+          setSelectedEvent(next);
+        }}
         navigableEvents={filteredEventsSorted}
         currentIndex={eventSwipeIndex}
         onIndexChange={(newIndex) => {

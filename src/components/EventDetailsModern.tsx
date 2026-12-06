@@ -40,8 +40,8 @@ import { createLogger } from "@/utils/logger";
 import { getBackgroundFallback } from "@/utils/backgroundUtils";
 import { getSavedEvents, saveEvent, removeSavedEvent } from "@/services/savedEvents";
 import { useEvents } from "@/hooks/useData";
-import { neighboursByDay, type DayNeighbours } from "@/utils/neighborhood";
-import { timeWithoutDays } from "@/utils/groupEventsByDay";
+import { neighboursByDay, startLabel, type DayNeighbours } from "@/utils/neighborhood";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
 import { artists as fallbackArtists } from "@/data/artists";
 import { dataService } from "@/services/dataService";
 import { ShareButton } from "@/components/ShareButton";
@@ -49,19 +49,52 @@ import { getLocationNameById } from "@/data/locations";
 import { buildShareUrl, buildApiShareUrl } from "@/utils/url";
 
 
-// Une ligne « Avant » / « Après » de la section d'un concert : un autre événement
-// du même lieu, présenté avec son horaire et son rôle par rapport à celui affiché.
-const NeighbourRow = ({ label, event }: { label: string; event: Event }) => (
-  <li className="flex gap-3 p-2 rounded-lg bg-white/60">
-    <span className="w-14 flex-shrink-0 text-xs font-semibold text-gray-700">
-      {timeWithoutDays(event.time)}
-    </span>
-    <div className="min-w-0">
-      <div className="font-medium text-sm text-[#1a2138]">{event.artistName || event.title}</div>
-      <div className="text-xs text-gray-600">{label}</div>
-    </div>
-  </li>
-);
+// Une ligne d'événement lié (voisin ou autre exposition). Cliquable si
+// `onSelect` est fourni ; sinon simple affichage. La ligne courante est mise
+// en évidence et n'est jamais cliquable.
+const EventRow = ({
+  title,
+  meta,
+  time,
+  onSelect,
+  current = false,
+}: {
+  title: string;
+  meta: string;
+  time?: string;
+  onSelect?: () => void;
+  current?: boolean;
+}) => {
+  const body = (
+    <>
+      {time && (
+        <span className="w-12 flex-shrink-0 text-sm font-semibold text-[#1a2138]">{time}</span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-sm text-[#1a2138] break-words">{title}</span>
+        <span className="block text-xs text-gray-600 mt-0.5 break-words">{meta}</span>
+      </span>
+      {onSelect && <ChevronRight className="h-4 w-4 mt-0.5 flex-shrink-0 text-gray-500" aria-hidden="true" />}
+    </>
+  );
+  const base = "flex w-full items-center gap-3 p-3 rounded-lg text-left";
+  if (!onSelect) {
+    return (
+      <div className={`${base} ${current ? "bg-amber-50 border-l-4 border-amber-400" : "bg-white/70"}`}>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`${base} bg-white/70 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2138]`}
+    >
+      {body}
+    </button>
+  );
+};
 
 // Jours de présence d'une exposition, en clair (« samedi et dimanche »).
 const daysText = (days: Event["days"]): string =>
@@ -75,6 +108,8 @@ interface EventDetailsProps {
   navigableEvents?: Event[];
   currentIndex?: number;
   onIndexChange?: (index: number) => void;
+  /** Ouvre un autre événement (voisin du même lieu) dans cette même fiche. */
+  onSelectEvent?: (event: Event) => void;
 }
 
 // Composant pour afficher la description de l'artiste avec un teaser et une option pour développer
@@ -141,7 +176,8 @@ export const EventDetailsNew = ({
   source,
   navigableEvents = [],
   currentIndex = 0,
-  onIndexChange
+  onIndexChange,
+  onSelectEvent
 }: EventDetailsProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -806,19 +842,17 @@ export const EventDetailsNew = ({
           {/* Exposition : les autres expositions du même bâtiment */}
           {isExpo && expoSiblings.length > 0 && (
             <section className="mb-6 p-4 bg-gray-50 rounded-xl">
-              <h3 className="font-semibold text-[#1a2138] mb-1 font-serif text-lg">
+              <h3 className="font-semibold text-[#1a2138] mb-3 font-serif text-lg">
                 Dans ce bâtiment
               </h3>
-              <p className="text-xs text-gray-600 mb-3">
-                {expoSiblings.length} autre{expoSiblings.length > 1 ? "s" : ""} exposition{expoSiblings.length > 1 ? "s" : ""}
-              </p>
               <ul className="space-y-2">
                 {expoSiblings.map((sibling) => (
-                  <li key={sibling.id} className="text-sm text-gray-700 p-2 bg-white/50 rounded-lg">
-                    <div className="font-medium">{sibling.artistName || sibling.title}</div>
-                    <div className="text-xs text-gray-600">
-                      {sibling.category || "Exposition"} · {daysText(sibling.days)}
-                    </div>
+                  <li key={sibling.id}>
+                    <EventRow
+                      title={sibling.artistName || sibling.title}
+                      meta={`${sibling.category || "Exposition"} · ${daysText(sibling.days)}`}
+                      onSelect={onSelectEvent ? () => onSelectEvent(sibling) : undefined}
+                    />
                   </li>
                 ))}
               </ul>
@@ -835,18 +869,35 @@ export const EventDetailsNew = ({
                 {neighbourDays.map(({ day, before, after }) => (
                   <div key={day}>
                     <p className="text-xs font-bold text-[#1a2138] capitalize mb-1.5">{day}</p>
-                    <ul className="space-y-1">
-                      {before && <NeighbourRow label="Avant" event={before} />}
-                      <li className="flex gap-3 p-2 rounded-lg bg-amber-50 border-l-4 border-amber-400">
-                        <span className="w-14 flex-shrink-0 text-xs font-bold text-[#1a2138]">
-                          {timeWithoutDays(event.time)}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="font-bold text-sm text-[#1a2138]">{event.artistName || event.title}</div>
-                          <div className="text-xs text-gray-700">Ce concert</div>
-                        </div>
+                    <ul className="space-y-2">
+                      {before && (
+                        <li>
+                          <EventRow
+                            time={startLabel(before.time)}
+                            title={before.artistName || before.title}
+                            meta="Avant"
+                            onSelect={onSelectEvent ? () => onSelectEvent(before) : undefined}
+                          />
+                        </li>
+                      )}
+                      <li>
+                        <EventRow
+                          current
+                          time={startLabel(event.time)}
+                          title={event.artistName || event.title}
+                          meta="Ce concert"
+                        />
                       </li>
-                      {after && <NeighbourRow label="Après" event={after} />}
+                      {after && (
+                        <li>
+                          <EventRow
+                            time={startLabel(after.time)}
+                            title={after.artistName || after.title}
+                            meta="Après"
+                            onSelect={onSelectEvent ? () => onSelectEvent(after) : undefined}
+                          />
+                        </li>
+                      )}
                     </ul>
                   </div>
                 ))}
