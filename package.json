@@ -27,7 +27,8 @@
     "release:patch": "echo 1 | node scripts/release.js",
     "release:minor": "echo 2 | node scripts/release.js",
     "release:major": "echo 3 | node scripts/release.js",
-    "generate-qr": "node scripts/generate-qr.js"
+    "generate-qr": "node scripts/generate-qr.js",
+    "test:rules": "firebase emulators:exec --only database --project demo-feydeau \"vitest run src/test/firebase-rules.test.ts\""
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
@@ -98,6 +99,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
+    "@firebase/rules-unit-testing": "^4.0.1",
     "@tailwindcss/typography": "^0.5.15",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -118,6 +120,7 @@
     "eslint": "^9.9.0",
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.9",
+    "firebase-tools": "^15.38.1",
     "gh-pages": "^6.3.0",
     "globals": "^15.9.0",
     "jsdom": "^29.1.1",

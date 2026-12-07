@@ -46,6 +46,11 @@ jobs:
       - name: ✅ Unit tests
         run: npm test
 
+      # Lot 3 : règles Realtime Database testées contre l'émulateur Firebase
+      # (Java préinstallé sur ubuntu-latest). Ne déploie rien.
+      - name: 🔥 Règles Firebase (émulateur)
+        run: npm run test:rules
+
   deploy:
     name: 🚀 Deploy
     needs: test
