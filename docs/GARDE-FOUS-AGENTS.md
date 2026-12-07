@@ -192,6 +192,13 @@ motivées (affichage, debounce, délai d'annulation réseau) sont dans
 (navigation, rechargement, ouverture différée) : ils relèvent de la règle sur les
 effets du lot 7. `no-explicit-any` reste à 51 et `eslint-disable` à 2.
 
+État après le lot 7 (règle sur les effets) : un composant, une page, un hook ou un
+contexte n'appelle plus `fetch()` directement pour toute nouvelle écriture. Le point
+d'entrée est `src/lib/apiClient.ts` (`apiFetch`, chemin limité à `/api/`, délai
+d'annulation). Le cliquet `fetch-direct` compte 35 appels existants dans 16 fichiers,
+qui ne peuvent que baisser. La recherche d'inscrits est migrée. La fusion automatique
+est retirée du périmètre, sur décision de Julien.
+
 Ordre de passage :
 
 - **Phase A** : lots 1 et 2, en parallèle. Ce sont les plus petits et ils

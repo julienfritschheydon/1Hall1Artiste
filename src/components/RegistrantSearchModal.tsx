@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { apiFetch } from "@/lib/apiClient";
 
 const ORANGE = "#ff7a45";
 const MIN_QUERY = 2;
@@ -156,7 +157,7 @@ export default function RegistrantSearchModal({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/visit-register?action=search&q=${encodeURIComponent(term)}`, {
+        const res = await apiFetch(`/api/visit-register?action=search&q=${encodeURIComponent(term)}`, {
           headers: { "x-guide-code": guideCode },
         });
         if (res.status === 401) {
@@ -211,7 +212,7 @@ export default function RegistrantSearchModal({
 
   const cancelRegistration = (reg: SearchRegistration, person: SearchPerson) =>
     act(reg.id, "Inscription annulée", () =>
-      fetch("/api/visit-register?action=cancel", {
+      apiFetch("/api/visit-register?action=cancel", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-guide-code": guideCode },
         body: JSON.stringify({ registrationId: reg.id, email: person.email }),
@@ -220,7 +221,7 @@ export default function RegistrantSearchModal({
 
   const mark = (reg: SearchRegistration, present: boolean) =>
     act(reg.id, present ? "Marqué présent" : "Marqué absent", () =>
-      fetch("/api/visit-attendance", {
+      apiFetch("/api/visit-attendance", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-guide-code": guideCode },
         body: JSON.stringify({ registrationId: reg.id, tourId: reg.tourId, present }),
@@ -229,7 +230,7 @@ export default function RegistrantSearchModal({
 
   const removeFromWaitlist = (w: SearchWaitlist, person: SearchPerson) =>
     act(w.id, "Retiré de la file d'attente", () =>
-      fetch(`/api/visit-waitlist?id=${encodeURIComponent(w.id)}&email=${encodeURIComponent(person.email)}`, {
+      apiFetch(`/api/visit-waitlist?id=${encodeURIComponent(w.id)}&email=${encodeURIComponent(person.email)}`, {
         method: "DELETE",
         headers: { "x-guide-code": guideCode },
       })
