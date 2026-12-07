@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 // Modale « Appels du jour » du dashboard guide : imprimer les feuilles d'appel
 // de toutes les visites d'une journée d'un coup, sans ouvrir chaque visite.
 //
@@ -59,8 +60,8 @@ export default function DailyAttendanceModal({
       const results = await Promise.all(
         dayTours.map(async (tour) => {
           const [attRes, wlRes] = await Promise.all([
-            fetch(`/api/visit-attendance?tourId=${tour.id}`, { headers }),
-            fetch(`/api/visit-waitlist?tourId=${tour.id}`, { headers }),
+            apiFetch(`/api/visit-attendance?tourId=${tour.id}`, { headers }),
+            apiFetch(`/api/visit-waitlist?tourId=${tour.id}`, { headers }),
           ]);
           if (attRes.status === 401 || wlRes.status === 401) throw new Error("401");
           if (!attRes.ok) throw new Error("Erreur au chargement");

@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 // Pages de validation email (token 24H) — visites guidées
 // Routes gérées (HashRouter):
 //   /reservations/confirm?token=...          → valider inscription
@@ -56,7 +57,7 @@ export default function VisitConfirm() {
       return;
     }
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/visit-waitlist?id=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}`,
         { method: "DELETE" }
       );
@@ -87,7 +88,7 @@ export default function VisitConfirm() {
       return;
     }
     try {
-      const res = await fetch("/api/visit-register?action=gdpr-confirm", {
+      const res = await apiFetch("/api/visit-register?action=gdpr-confirm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
@@ -119,7 +120,7 @@ export default function VisitConfirm() {
       return;
     }
     try {
-      const res = await fetch("/api/visit-register?action=cancel", {
+      const res = await apiFetch("/api/visit-register?action=cancel", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ registrationId: id, email: cancelEmail }),
@@ -156,7 +157,7 @@ export default function VisitConfirm() {
             setMessage("Lien invalide : token manquant.");
             return;
           }
-          const res = await fetch("/api/visit-register?action=confirm", {
+          const res = await apiFetch("/api/visit-register?action=confirm", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ token }),
@@ -186,7 +187,7 @@ export default function VisitConfirm() {
             setMessage("Lien invalide : token manquant.");
             return;
           }
-          const res = await fetch("/api/visit-waitlist?action=activate", {
+          const res = await apiFetch("/api/visit-waitlist?action=activate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ token }),

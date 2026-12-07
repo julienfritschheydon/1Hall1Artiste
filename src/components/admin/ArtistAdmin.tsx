@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,7 +90,7 @@ export function ArtistAdmin() {
         fields[field] = artist[field] || "";
       }
 
-      const res = await fetch("/api/artist-update", {
+      const res = await apiFetch("/api/artist-update", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

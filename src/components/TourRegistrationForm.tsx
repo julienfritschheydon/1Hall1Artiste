@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Tour, MAX_COMPANIONS } from "@/types/visitTypes";
@@ -50,7 +51,7 @@ export function TourRegistrationForm({ tour, placesLeft }: { tour: Tour; placesL
       const cleanCompanions = companions
         .filter((c) => c.firstName.trim())
         .map((c) => ({ firstName: c.firstName.trim(), lastName: c.lastName.trim() || undefined }));
-      const res = await fetch("/api/visit-register", {
+      const res = await apiFetch("/api/visit-register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

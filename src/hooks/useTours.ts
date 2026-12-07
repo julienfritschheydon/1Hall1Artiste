@@ -1,8 +1,9 @@
+import { apiFetch } from "@/lib/apiClient";
 import { useQuery } from "@tanstack/react-query";
 import { Tour } from "@/types/visitTypes";
 
 async function fetchTours(): Promise<Tour[]> {
-  const res = await fetch("/api/visit-tours");
+  const res = await apiFetch("/api/visit-tours");
   if (!res.ok) throw new Error("Impossible de charger les visites");
   const data = await res.json();
   return Array.isArray(data) ? data : data.tours || [];
