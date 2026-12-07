@@ -57,7 +57,7 @@ export function BottomNavigation() {
           }`}
         >
           <MapPin className={`${isActive("/") || isActive("/map") ? "h-7 w-7" : "h-6 w-6"}`} />
-          <span className={`mt-1 leading-tight ${isActive("/") || isActive("/map") ? "text-[11px]" : "text-[10px]"}`}>Carte</span>
+          <span className={`mt-1 leading-tight ${isActive("/") || isActive("/map") ? "text-[9px] min-[360px]:text-[10px] min-[390px]:text-[11px]" : "text-[9px] min-[360px]:text-[10px]"}`}>Carte</span>
 
         </Link>
         
@@ -68,7 +68,7 @@ export function BottomNavigation() {
           }`}
         >
           <Calendar className={`${isActive("/program") ? "h-7 w-7" : "h-6 w-6"}`} />
-          <span className={`mt-1 leading-tight ${isActive("/program") ? "text-[11px]" : "text-[10px]"}`}>Programme</span>
+          <span className={`mt-1 leading-tight ${isActive("/program") ? "text-[9px] min-[360px]:text-[10px] min-[390px]:text-[11px]" : "text-[9px] min-[360px]:text-[10px]"}`}>Programme</span>
 
         </Link>
         
@@ -81,7 +81,7 @@ export function BottomNavigation() {
           <NotificationBadge count={savedCount} show={savedCount > 0}>
             <Bookmark className={`${isActive("/saved") ? "h-7 w-7" : "h-6 w-6"}`} />
           </NotificationBadge>
-          <span className={`mt-1 leading-tight ${isActive("/saved") ? "text-[11px]" : "text-[10px]"}`}>Enregistrés</span>
+          <span className={`mt-1 leading-tight ${isActive("/saved") ? "text-[9px] min-[360px]:text-[10px] min-[390px]:text-[11px]" : "text-[9px] min-[360px]:text-[10px]"}`}>Enregistrés</span>
 
         </Link>
         
@@ -100,7 +100,7 @@ export function BottomNavigation() {
           <NotificationBadge count={newPhotosCount} show={hasNewPhotos}>
             <Camera className={`${isActive("/community") || isActive("/historical") ? "h-7 w-7" : "h-6 w-6"}`} />
           </NotificationBadge>
-          <span className={`mt-1 leading-tight ${isActive("/community") || isActive("/historical") ? "text-[11px]" : "text-[10px]"}`}>Galerie</span>
+          <span className={`mt-1 leading-tight ${isActive("/community") || isActive("/historical") ? "text-[9px] min-[360px]:text-[10px] min-[390px]:text-[11px]" : "text-[9px] min-[360px]:text-[10px]"}`}>Galerie</span>
         </Link>
         
         <Link
@@ -110,7 +110,7 @@ export function BottomNavigation() {
           }`}
         >
           <Info className={`${isActive("/about") ? "h-7 w-7" : "h-6 w-6"}`} />
-          <span className={`mt-1 leading-tight ${isActive("/about") ? "text-[11px]" : "text-[10px]"}`}>À propos</span>
+          <span className={`mt-1 leading-tight ${isActive("/about") ? "text-[9px] min-[360px]:text-[10px] min-[390px]:text-[11px]" : "text-[9px] min-[360px]:text-[10px]"}`}>À propos</span>
 
         </Link>
         
@@ -121,7 +121,7 @@ export function BottomNavigation() {
           }`}
         >
           <Gift className={`${isActive("/donate") ? "h-7 w-7" : "h-6 w-6"}`} />
-          <span className={`mt-1 leading-tight ${isActive("/donate") ? "text-[11px]" : "text-[10px]"}`}>Dons</span>
+          <span className={`mt-1 leading-tight ${isActive("/donate") ? "text-[9px] min-[360px]:text-[10px] min-[390px]:text-[11px]" : "text-[9px] min-[360px]:text-[10px]"}`}>Dons</span>
 
         </Link>
         
