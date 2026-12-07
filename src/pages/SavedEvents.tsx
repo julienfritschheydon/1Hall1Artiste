@@ -125,7 +125,6 @@ export default function SavedEvents() {
     if (attached) {
       void loadForEmail(attached, { announceAttach: false });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadForEmail = async (email: string, { announceAttach }: { announceAttach: boolean }) => {

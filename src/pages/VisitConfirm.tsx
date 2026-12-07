@@ -209,7 +209,6 @@ export default function VisitConfirm() {
       }
     }
     run();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
 
   const title =

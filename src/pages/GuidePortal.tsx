@@ -383,7 +383,6 @@ function TourForm({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guideCode]);
   const [saving, setSaving] = useState(false);
 
@@ -638,7 +637,6 @@ function TourDetails({
 
   useEffect(() => {
     refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour.id, guideCode]);
 
   const registrations = data?.registrations || [];
