@@ -103,11 +103,29 @@ function countSetTimeouts() {
   return counts;
 }
 
+// Lot 7 : un composant, une page, un hook ou un contexte n'appelle pas `fetch()`
+// directement : il passe par `apiFetch` (src/lib/apiClient.ts). Les appels existants
+// sont comptés fichier par fichier, et ce compteur ne peut que baisser.
+const DIRECT_FETCH_DIRS = /[\\/]src[\\/](components|pages|hooks|contexts)[\\/]/;
+
+function countDirectFetch() {
+  const counts = {};
+  for (const full of allSourceFiles()) {
+    const key = toKey(full);
+    if (!key.startsWith("src/")) continue;
+    if (TEST_FILE.test(full) || !DIRECT_FETCH_DIRS.test(full)) continue;
+    const n = (readFileSync(full, "utf8").match(/\bfetch\s*\(/g) ?? []).length;
+    if (n > 0) counts[key] = n;
+  }
+  return counts;
+}
+
 function current() {
   return {
     "no-explicit-any": countAnyWarnings(),
     "eslint-disable": countDirectives(),
     setTimeout: countSetTimeouts(),
+    "fetch-direct": countDirectFetch(),
   };
 }
 

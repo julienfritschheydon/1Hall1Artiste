@@ -1,6 +1,7 @@
 {
   "setTimeout": {
-    "src/hooks/use-toast.ts": "Durée d'affichage d'une notification (motif shadcn standard) : minuterie de présentation.",
+    "src/lib/apiClient.ts": "Délai d'annulation d'une requête vers api/ (AbortController), le seul point d'entrée réseau de l'interface.",
+    "src/hooks/use-toast.ts":"Durée d'affichage d'une notification (motif shadcn standard) : minuterie de présentation.",
     "src/hooks/useAutoSave.ts": "Debounce de sauvegarde : la minuterie est le mécanisme même.",
     "src/hooks/useNewPhotosNotification.ts": "Délai de regroupement avant de vérifier les nouvelles photos.",
     "src/services/favoritesSync.ts": "Délai d'annulation réseau (AbortController) et regroupement des envois.",
