@@ -31,9 +31,13 @@ jobs:
         run: npm ci
 
       # Gate dur : lint (0 erreur) + typecheck + tests doivent passer.
-      # NB: 176 warnings hérités tolérés (no-explicit-any en warn).
+      # Lint : 0 erreur requis. Les warnings hérités (no-explicit-any) sont
+      # tolérés, mais le cliquet bloque toute augmentation (voir docs/GARDE-FOUS-AGENTS.md).
       - name: 🔍 Lint
         run: npm run lint
+
+      - name: 🪜 Cliquet garde-fous
+        run: npm run lint:cliquet
 
 
       - name: 🧠 Typecheck
