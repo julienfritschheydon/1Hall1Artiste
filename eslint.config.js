@@ -31,6 +31,27 @@ export default tseslint.config(
     },
   },
   {
+    // Frontière (garde-fous, lot 2) : le front n'importe jamais le code serveur
+    // `api/` (secrets, jetons, clés de service). Les tests peuvent tester les
+    // helpers serveur directement.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}", "src/test/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/api/**", "@/api/**"],
+              message:
+                "Le front ne doit pas importer `api/` (code serveur). Passer par fetch() vers une route API.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Shim de types ambiants (stub React/router en `any` volontaire) et scripts
     // de diagnostic : le `any` y est intentionnel.
     files: ["src/types.d.ts", "src/debug/**/*.{ts,tsx}", "api/**/*.ts", "**/*.test.ts"],
