@@ -1,3 +1,18 @@
 {
-  "setTimeout": {}
+  "setTimeout": {
+    "src/hooks/use-toast.ts": "Durée d'affichage d'une notification (motif shadcn standard) : minuterie de présentation.",
+    "src/hooks/useAutoSave.ts": "Debounce de sauvegarde : la minuterie est le mécanisme même.",
+    "src/hooks/useNewPhotosNotification.ts": "Délai de regroupement avant de vérifier les nouvelles photos.",
+    "src/services/favoritesSync.ts": "Délai d'annulation réseau (AbortController) et regroupement des envois.",
+    "src/services/remoteContentService.ts": "Délai d'annulation d'une requête réseau.",
+    "src/services/audioGuideService.ts": "Délai d'annulation du chargement des métadonnées audio.",
+    "src/services/locationService.ts": "Attente d'arrêt effectif du suivi avant son redémarrage.",
+    "src/components/Celebration.tsx": "Durée d'une animation de célébration.",
+    "src/components/AudioGuideButton.tsx": "Retour visuel de 1 seconde sur le bouton.",
+    "src/components/MapComponent.tsx": "Limitation de fréquence des mises à jour de carte et effacement d'une erreur d'affichage.",
+    "src/contexts/LoadingContext.tsx": "Délai avant d'afficher un texte de chargement plus précis.",
+    "src/pages/CoordinatesPicker.tsx": "Retour visuel « copié » de 2 secondes.",
+    "src/pages/SplashScreen.tsx": "Durée de l'écran d'accueil et de son animation.",
+    "src/utils/logger.ts": "Retour visuel du bouton « Copier » de la fenêtre de logs."
+  }
 }

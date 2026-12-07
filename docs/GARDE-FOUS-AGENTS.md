@@ -186,6 +186,12 @@ sont relatives (S, M, L) : elles ne sont pas des durées.
 | 6 | Captures publiées sur la PR pour les écrans modifiés | M | Lot 5 souhaitable, non bloquant | Agent |
 | 7 | Socle client, règle sur les effets, fusion automatique | L | Lots 1 à 3 | Décision de Julien avant tout travail |
 
+État après le lot 4 (cliquet) : `setTimeout` hors tests, de 35 à 18 ; les exceptions
+motivées (affichage, debounce, délai d'annulation réseau) sont dans
+`scripts/garde-fous-exceptions.json`. Les 18 restants sont des effets différés
+(navigation, rechargement, ouverture différée) : ils relèvent de la règle sur les
+effets du lot 7. `no-explicit-any` reste à 51 et `eslint-disable` à 2.
+
 Ordre de passage :
 
 - **Phase A** : lots 1 et 2, en parallèle. Ce sont les plus petits et ils
