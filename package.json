@@ -29,7 +29,8 @@
     "release:major": "echo 3 | node scripts/release.js",
     "generate-qr": "node scripts/generate-qr.js",
     "test:rules": "firebase emulators:exec --only database --project demo-feydeau \"vitest run src/test/firebase-rules.test.ts\"",
-    "check:carte": "node scripts/check-carte-testids.mjs"
+    "check:carte": "node scripts/check-carte-testids.mjs",
+    "captures": "node scripts/capture-screens.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
