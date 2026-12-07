@@ -39,6 +39,9 @@ jobs:
       - name: 🪜 Cliquet garde-fous
         run: npm run lint:cliquet
 
+      - name: 🗺️ Carte des fonctionnalités
+        run: npm run check:carte
+
 
       - name: 🧠 Typecheck
         run: npm run typecheck
