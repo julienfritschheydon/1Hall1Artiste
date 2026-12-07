@@ -53,7 +53,7 @@ export default function VisitGdpr() {
               <p className="font-semibold">{message}</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-3" data-testid="gdpr-form">
               {status === "error" && (
                 <div role="alert" id="gdpr-error" className="p-2 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
                   {message}
@@ -76,7 +76,7 @@ export default function VisitGdpr() {
                   required
                 />
               </div>
-              <Button type="submit" variant="destructive" disabled={status === "loading"} className="w-full">
+              <Button type="submit" variant="destructive" data-testid="gdpr-submit" disabled={status === "loading"} className="w-full">
                 {status === "loading" ? "Envoi..." : "Recevoir l'email de confirmation"}
               </Button>
             </form>
