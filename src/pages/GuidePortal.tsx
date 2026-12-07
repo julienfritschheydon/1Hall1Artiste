@@ -656,8 +656,8 @@ function TourDetails({
       headerRight={
         <>
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>Modifier</Button>
-          <Button size="sm" variant="outline" onClick={() => exportRegistrationsCsv(tour, registrations)}>Export CSV</Button>
-          <Button size="sm" variant="outline" onClick={() => printAttendanceSheets([{ tour, registrations }])}>Imprimer</Button>
+          <Button size="sm" variant="outline" data-testid="guide-export-csv" onClick={() => exportRegistrationsCsv(tour, registrations)}>Export CSV</Button>
+          <Button size="sm" variant="outline" data-testid="guide-print" onClick={() => printAttendanceSheets([{ tour, registrations }])}>Imprimer</Button>
         </>
       }
     >

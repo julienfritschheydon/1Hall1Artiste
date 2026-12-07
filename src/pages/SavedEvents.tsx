@@ -359,7 +359,7 @@ export default function SavedEvents() {
       <div className="relative z-10 max-w-md mx-auto">
         <header className="mb-4 flex items-center justify-between">
           <BackButton onClick={() => { analytics.trackInteraction(EventAction.BACK, "button", { from: "saved_events" }); navigate("/map"); }} />
-          <h1 className="text-xl font-bold text-[#4a5d94]">Enregistrés</h1>
+          <h1 className="text-xl font-bold text-[#4a5d94]" data-testid="saved-title">Enregistrés</h1>
           <div className="w-20"></div>
         </header>
 
@@ -409,6 +409,7 @@ export default function SavedEvents() {
                 ) : (
                   <Input
                     type="email"
+                    data-testid="saved-booking-email"
                     placeholder="Votre email"
                     value={bookingEmail}
                     onChange={(e) => {
@@ -455,7 +456,7 @@ export default function SavedEvents() {
 
         {bookings && (bookings.registrations.length > 0 || bookings.waitlist.length > 0) && (
           <div className="mb-6">
-            <h2 className="text-lg font-bold text-[#4a5d94] mb-3 flex items-center gap-2">
+            <h2 data-testid="saved-reservations-section" className="text-lg font-bold text-[#4a5d94] mb-3 flex items-center gap-2">
               <Calendar className="h-5 w-5" />
               Mes réservations
             </h2>
@@ -538,7 +539,7 @@ export default function SavedEvents() {
 
         {savedLocations.length > 0 && (
           <div className="mb-6">
-            <h2 className="text-lg font-bold text-[#4a5d94] mb-3 flex items-center gap-2">
+            <h2 data-testid="saved-places-section" className="text-lg font-bold text-[#4a5d94] mb-3 flex items-center gap-2">
               <Bookmark className="h-5 w-5" />
               Lieux enregistrés
             </h2>

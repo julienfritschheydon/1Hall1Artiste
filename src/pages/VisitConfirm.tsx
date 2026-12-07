@@ -238,7 +238,7 @@ export default function VisitConfirm() {
           )}
 
           {status === "form" && mode === "cancel" && (
-            <form onSubmit={submitCancel} className="space-y-3 text-left">
+            <form onSubmit={submitCancel} className="space-y-3 text-left" data-testid="cancel-form">
               {message && (
                 <div role="alert" id="cancel-error" className="p-2 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
                   {message}
@@ -251,6 +251,7 @@ export default function VisitConfirm() {
                 </label>
                 <Input
                   id="cancel-email"
+                  data-testid="cancel-email"
                   name="email"
                   type="email"
                   autoComplete="email"
@@ -262,7 +263,7 @@ export default function VisitConfirm() {
                   required
                 />
               </div>
-              <Button type="submit" variant="destructive" className="w-full">
+              <Button type="submit" variant="destructive" className="w-full" data-testid="cancel-submit">
                 Annuler mon inscription
               </Button>
             </form>
@@ -274,7 +275,7 @@ export default function VisitConfirm() {
                 Vous êtes sur le point de quitter la file d'attente. Cette action est irréversible : vous perdrez
                 votre position.
               </p>
-              <Button variant="destructive" className="w-full" onClick={submitCancelWaitlist}>
+              <Button variant="destructive" className="w-full" data-testid="waitlist-cancel-submit" onClick={submitCancelWaitlist}>
                 Quitter la file d'attente
               </Button>
             </div>
@@ -286,20 +287,20 @@ export default function VisitConfirm() {
                 Vous êtes sur le point de supprimer définitivement toutes vos inscriptions aux visites guidées et
                 vos entrées en file d'attente. Cette action est irréversible.
               </p>
-              <Button variant="destructive" className="w-full" onClick={submitGdprConfirm}>
+              <Button variant="destructive" className="w-full" data-testid="gdpr-confirm-submit" onClick={submitGdprConfirm}>
                 Supprimer définitivement mes données
               </Button>
             </div>
           )}
 
           {status === "success" && (
-            <div role="status" aria-live="polite" className="p-5 bg-green-50 border border-green-200 text-green-800 rounded-lg">
+            <div role="status" aria-live="polite" data-testid="visit-result" className="p-5 bg-green-50 border border-green-200 text-green-800 rounded-lg">
               <p className="font-semibold">{message}</p>
             </div>
           )}
 
           {status === "error" && (
-            <div role="alert" className="p-5 bg-red-50 border border-red-200 text-red-800 rounded-lg">
+            <div role="alert" data-testid="visit-error" className="p-5 bg-red-50 border border-red-200 text-red-800 rounded-lg">
               <p className="font-semibold">{message}</p>
             </div>
           )}

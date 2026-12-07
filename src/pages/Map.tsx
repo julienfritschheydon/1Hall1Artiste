@@ -538,7 +538,7 @@ const Map = ({ fullScreen = false }: MapProps) => {
   }
 
   return (
-    <div className="min-h-screen pb-20 overflow-x-hidden relative" style={{
+    <div data-testid="map-page" className="min-h-screen pb-20 overflow-x-hidden relative" style={{
       backgroundImage: `url('${IMAGE_PATHS.BACKGROUNDS.PARCHMENT}')`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
