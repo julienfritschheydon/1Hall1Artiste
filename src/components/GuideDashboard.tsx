@@ -430,6 +430,7 @@ export default function GuideDashboard({
               </button>
               <button
                 onClick={() => setShowSearchModal(true)}
+                data-testid="guide-search-open"
                 style={{ textAlign: "left", background: "transparent", border: "none", color: "#ff7a45", cursor: "pointer", padding: 0, textDecoration: "underline" }}
               >
                 🔎 Rechercher un inscrit
