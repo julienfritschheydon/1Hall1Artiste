@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 // Page guide: /guide — Dashboard pour guides (code accès protégé)
 // Fonctions: créer/modifier visite, voir inscrits + file d'attente,
 // inscription manuelle sur place, appel présences, export CSV + impression.
@@ -83,7 +84,7 @@ export default function GuidePortal() {
 
   async function fetchGuideNames(code: string) {
     try {
-      const res = await fetch("/api/visit-tours?action=guide-names", { headers: { "x-guide-code": code } });
+      const res = await apiFetch("/api/visit-tours?action=guide-names", { headers: { "x-guide-code": code } });
       if (res.ok) setGuideNames((await res.json()).names || []);
     } catch (e) {
       console.error("Guide names fetch error:", e);
@@ -94,7 +95,7 @@ export default function GuidePortal() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/visit-tours?guide=1", { headers: { "x-guide-code": code } });
+      const res = await apiFetch("/api/visit-tours?guide=1", { headers: { "x-guide-code": code } });
       if (!res.ok) {
         if (res.status === 401) {
           setAuthenticated(false);
@@ -122,7 +123,7 @@ export default function GuidePortal() {
   // ouverture du portail et à chaque rafraîchissement.
   async function fetchRegistrationStats(_toursData: Tour[], code: string) {
     try {
-      const res = await fetch("/api/visit-attendance?action=overview", {
+      const res = await apiFetch("/api/visit-attendance?action=overview", {
         headers: { "x-guide-code": code },
       });
       if (!res.ok) throw new Error(`overview: ${res.status}`);
@@ -134,7 +135,7 @@ export default function GuidePortal() {
       // Best-effort : un bilan indisponible ne doit pas empêcher le portail de
       // fonctionner le jour du festival.
       try {
-        const statsRes = await fetch("/api/visit-attendance?action=stats", {
+        const statsRes = await apiFetch("/api/visit-attendance?action=stats", {
           headers: { "x-guide-code": code },
         });
         if (statsRes.ok) setPastStats(await statsRes.json());
@@ -365,7 +366,7 @@ function TourForm({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/visit-tours?action=guide-names", { headers: { "x-guide-code": guideCode } });
+        const res = await apiFetch("/api/visit-tours?action=guide-names", { headers: { "x-guide-code": guideCode } });
         if (!res.ok || cancelled) return;
         const names: string[] = (await res.json()).names || [];
         if (cancelled) return;
@@ -413,7 +414,7 @@ function TourForm({
         guides: mergeNames(selectedGuides, otherGuides.split(",")),
       };
       const url = isEdit ? `/api/visit-tours?id=${tour!.id}` : "/api/visit-tours";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json", "x-guide-code": guideCode },
         body: JSON.stringify(body),
@@ -614,8 +615,8 @@ function TourDetails({
     setError(null);
     try {
       const [attRes, wlRes] = await Promise.all([
-        fetch(`/api/visit-attendance?tourId=${tour.id}`, { headers: { "x-guide-code": guideCode } }),
-        fetch(`/api/visit-waitlist?tourId=${tour.id}`, { headers: { "x-guide-code": guideCode } }),
+        apiFetch(`/api/visit-attendance?tourId=${tour.id}`, { headers: { "x-guide-code": guideCode } }),
+        apiFetch(`/api/visit-waitlist?tourId=${tour.id}`, { headers: { "x-guide-code": guideCode } }),
       ]);
       // Code expiré en cours de session → retour au login, pas une erreur opaque.
       if (attRes.status === 401 || wlRes.status === 401) {
@@ -860,7 +861,7 @@ function RegistrationsList({
     if (!window.confirm(`Annuler l'inscription de ${who} ? Un email d'annulation lui sera envoyé et la place sera proposée à la file d'attente.`)) return;
     setCancellingId(reg.id);
     try {
-      const res = await fetch("/api/visit-attendance", {
+      const res = await apiFetch("/api/visit-attendance", {
         method: "DELETE",
         headers: { "Content-Type": "application/json", "x-guide-code": guideCode },
         body: JSON.stringify({ registrationId: reg.id, tourId }),
@@ -986,7 +987,7 @@ function WaitlistList({
     setBusyId(w.id);
     setError(null);
     try {
-      const res = await fetch("/api/visit-waitlist?action=register", {
+      const res = await apiFetch("/api/visit-waitlist?action=register", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-guide-code": guideCode },
         body: JSON.stringify({ waitlistId: w.id }),
@@ -1075,7 +1076,7 @@ function ManualRegistration({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/visit-register", {
+      const res = await apiFetch("/api/visit-register", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-guide-code": guideCode },
         body: JSON.stringify({ tourId: tour.id, email, firstName, lastName, manual: true }),

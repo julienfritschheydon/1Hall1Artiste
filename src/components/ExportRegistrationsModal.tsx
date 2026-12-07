@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 // Modale « Exporter inscriptions » du dashboard guide : un CSV de toutes les
 // inscriptions, toutes visites confondues (bilan de saison, publipostage).
 //
@@ -86,7 +87,7 @@ export default function ExportRegistrationsModal({
         MAX_PARALLEL,
         async (tour): Promise<ExportEntry | null> => {
           try {
-            const attRes = await fetch(`/api/visit-attendance?tourId=${tour.id}`, { headers });
+            const attRes = await apiFetch(`/api/visit-attendance?tourId=${tour.id}`, { headers });
             if (attRes.status === 401) {
               expired = true;
               return null;
@@ -96,7 +97,7 @@ export default function ExportRegistrationsModal({
 
             let waitlist: any[] = [];
             if (includeWaitlist) {
-              const wlRes = await fetch(`/api/visit-waitlist?tourId=${tour.id}`, { headers });
+              const wlRes = await apiFetch(`/api/visit-waitlist?tourId=${tour.id}`, { headers });
               if (wlRes.status === 401) {
                 expired = true;
                 return null;

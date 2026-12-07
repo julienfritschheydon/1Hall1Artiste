@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 import { getImagePath } from '@/utils/imagePaths';
 import { IMAGE_PATHS } from '../constants/imagePaths';
 import { useState, useEffect, useMemo } from "react";
@@ -138,7 +139,7 @@ export default function SavedEvents() {
 
     // En parallèle : réservations + récupération/association des favoris
     const [bookingsOutcome, favoritesOutcome] = await Promise.allSettled([
-      fetch(`/api/favorites?type=tours&email=${encodeURIComponent(email)}`),
+      apiFetch(`/api/favorites?type=tours&email=${encodeURIComponent(email)}`),
       recoverByEmail(email),
     ]);
 
@@ -200,7 +201,7 @@ export default function SavedEvents() {
     if (!window.confirm("Annuler cette inscription ?")) return;
     setCancellingId(registrationId);
     try {
-      const res = await fetch("/api/visit-register?action=cancel", {
+      const res = await apiFetch("/api/visit-register?action=cancel", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ registrationId, email: bookingEmail.trim() }),
@@ -226,7 +227,7 @@ export default function SavedEvents() {
     if (!window.confirm("Quitter la file d'attente ?")) return;
     setCancellingId(waitlistId);
     try {
-      const res = await fetch(`/api/visit-waitlist?id=${encodeURIComponent(waitlistId)}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/visit-waitlist?id=${encodeURIComponent(waitlistId)}`, { method: "DELETE" });
       if (res.ok) {
         setBookings((prev) => prev && ({
           ...prev,

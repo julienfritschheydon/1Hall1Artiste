@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,7 @@ export function GuideCodesAdmin() {
     setLoading(true);
     setMessage(null);
     try {
-      const res = await fetch("/api/guide-code-create", {
+      const res = await apiFetch("/api/guide-code-create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: newCode.trim(), adminToken: getAdminToken() }),

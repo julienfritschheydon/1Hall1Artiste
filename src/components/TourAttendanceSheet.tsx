@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 // Feuille d'appel pour guide (marquer présent/absent)
 import { useState } from "react";
 import { Tour, Registration } from "../types/visitTypes";
@@ -30,7 +31,7 @@ export default function TourAttendanceSheet({
     setError(null);
 
     try {
-      const res = await fetch("/api/visit-attendance", {
+      const res = await apiFetch("/api/visit-attendance", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

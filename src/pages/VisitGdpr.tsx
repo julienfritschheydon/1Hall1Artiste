@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 // Page droit à l'oubli (RGPD) — spec §6 Q6, §7
 // /reservations/gdpr — l'utilisateur saisit son email pour supprimer toutes ses données.
 import { useState } from "react";
@@ -19,7 +20,7 @@ export default function VisitGdpr() {
     e.preventDefault();
     setStatus("loading");
     try {
-      const res = await fetch("/api/visit-register?action=gdpr", {
+      const res = await apiFetch("/api/visit-register?action=gdpr", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

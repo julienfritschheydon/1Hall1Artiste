@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/apiClient";
 // Liste des prénoms de guides proposés dans le formulaire de visite (« Animé par »).
 // Interne : ces noms ne sont jamais montrés au public.
 import { useEffect, useState } from "react";
@@ -16,7 +17,7 @@ export function GuideNamesAdmin() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/visit-tours?action=guide-names", {
+        const res = await apiFetch("/api/visit-tours?action=guide-names", {
           headers: { Authorization: `Bearer ${getAdminToken()}` },
         });
         const data = await res.json();
@@ -34,7 +35,7 @@ export function GuideNamesAdmin() {
     setSaving(true);
     setMessage(null);
     try {
-      const res = await fetch("/api/visit-tours?action=guide-names", {
+      const res = await apiFetch("/api/visit-tours?action=guide-names", {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${getAdminToken()}` },
         body: JSON.stringify({ names: next }),
