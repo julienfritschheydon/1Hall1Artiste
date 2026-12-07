@@ -49,6 +49,25 @@ jobs:
       - name: ✅ Unit tests
         run: npm test
 
+      # Lot 6 : captures des écrans, sur PR seulement. Un écran qui ne charge pas
+      # ou lève une erreur JavaScript fait échouer l'étape (voir scripts/capture-screens.mjs).
+      - name: 📸 Captures des écrans (build + preview)
+        if: github.event_name == 'pull_request'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run build
+          (npx vite preview --port 4173 --strictPort > preview.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          npm run captures -- http://localhost:4173 captures
+
+      - name: 📤 Envoi des captures
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ecrans
+          path: captures/
+          if-no-files-found: warn
+
       # Lot 3 : règles Realtime Database testées contre l'émulateur Firebase
       # (Java préinstallé sur ubuntu-latest). Ne déploie rien.
       - name: 🔥 Règles Firebase (émulateur)
