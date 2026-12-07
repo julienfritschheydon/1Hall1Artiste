@@ -260,13 +260,14 @@ export default function RegistrantSearchModal({
           </label>
           <input
             id="registrant-search"
+            data-testid="registrant-search-input"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ex. Dupont, ou marie@…"
             className="flex-1 border rounded px-3 py-2 text-sm"
           />
-          <Button type="submit" disabled={loading || query.trim().length < MIN_QUERY} style={{ background: ORANGE }}>
+          <Button type="submit" data-testid="registrant-search-submit" disabled={loading || query.trim().length < MIN_QUERY} style={{ background: ORANGE }}>
             {loading ? "…" : "Chercher"}
           </Button>
         </form>
@@ -282,7 +283,7 @@ export default function RegistrantSearchModal({
           </p>
         )}
 
-        <div className="mt-3 max-h-[55vh] overflow-y-auto space-y-4">
+        <div className="mt-3 max-h-[55vh] overflow-y-auto space-y-4" data-testid="registrant-results">
           {results?.length === 0 && (
             <p className="text-xs text-gray-500">
               Aucun inscrit ne correspond à « {query.trim()} ».
@@ -340,6 +341,7 @@ export default function RegistrantSearchModal({
                             size="sm"
                             variant="outline"
                             disabled={busy}
+                            data-testid="registrant-mark-present"
                             onClick={() => mark(reg, true)}
                           >
                             Présent
@@ -348,6 +350,7 @@ export default function RegistrantSearchModal({
                             size="sm"
                             variant="outline"
                             disabled={busy}
+                            data-testid="registrant-mark-absent"
                             onClick={() => mark(reg, false)}
                           >
                             Absent
@@ -359,6 +362,7 @@ export default function RegistrantSearchModal({
                               size="sm"
                               variant="outline"
                               disabled={busy}
+                              data-testid="registrant-cancel"
                               onClick={() => cancelRegistration(reg, person)}
                               style={{ color: "#b42318", borderColor: "#f0c4c0" }}
                             >
@@ -407,6 +411,7 @@ export default function RegistrantSearchModal({
                       size="sm"
                       variant="outline"
                       disabled={busyId === w.id}
+                      data-testid="registrant-waitlist-remove"
                       onClick={() => removeFromWaitlist(w, person)}
                       style={{ color: "#b42318", borderColor: "#f0c4c0" }}
                     >

@@ -75,8 +75,32 @@ de place) n'ont pas de bouton : leur résultat s'affiche dans `data-testid="visi
      `data-testid="guide-print"` (« Imprimer ») sont disponibles pour la visite ouverte.
 - **Résultat attendu** : après connexion, le tableau de bord s'affiche ; l'export produit un
   fichier CSV des inscrits ; l'impression ouvre les feuilles de présence.
-- **Hors carte** : la recherche d'un inscrit se fait depuis le tableau de bord
-  (`GuideDashboard`), pas depuis cette page. Elle n'a pas encore d'identifiant.
+
+### Parcours 5 bis : retrouver un inscrit et agir sur son inscription
+
+Quand un visiteur appelle (« je ne retrouve plus mon inscription », « je voudrais
+annuler »), le guide n'a pas besoin de fouiller le CSV, qui omet les annulations.
+
+- **URL** : `/guide`, une fois connecté avec le code d'accès.
+- **Profil** : guide de visite connecté.
+- **Étapes** :
+  1. Ouvrir la recherche : `data-testid="guide-search-open"` (« 🔎 Rechercher un inscrit »).
+     Une fenêtre s'ouvre, le champ a le focus.
+  2. Saisir au moins 2 caractères, un nom ou un e-mail, dans `data-testid="registrant-search-input"`.
+     Les accents et la casse n'ont pas d'importance. Valider avec `data-testid="registrant-search-submit"` (« Chercher »).
+  3. Les résultats apparaissent dans `data-testid="registrant-results"`, groupés par personne.
+     Chaque inscription affiche sa visite, sa date, son lieu, ses places, son statut et ses rappels envoyés.
+     Les inscriptions annulées apparaissent aussi.
+  4. Agir sur une inscription :
+     - `data-testid="registrant-mark-present"` (« Présent ») ou `data-testid="registrant-mark-absent"` (« Absent ») ;
+     - `data-testid="registrant-cancel"` (« Annuler l'inscription ») : affiché seulement si la visite n'a pas encore commencé ;
+     - pour une place en file d'attente : `data-testid="registrant-waitlist-remove"` (« Retirer de la file »).
+- **Résultat attendu** : après une action, le message « … — c'est fait. » s'affiche (`role="status"`),
+  puis la recherche est relue, pour que l'écran reflète le serveur et non un état deviné.
+  Un refus du serveur affiche son message d'erreur (`role="alert"`).
+  Si la recherche ne trouve personne : « Aucun inscrit ne correspond à … ».
+  Si trop de résultats s'affichent : « Beaucoup de résultats : affiner la recherche ».
+- **Cas limite** : un code d'accès expiré ferme la session côté guide et renvoie à la saisie du code.
 
 ## Parcours 6 : enregistrés
 
