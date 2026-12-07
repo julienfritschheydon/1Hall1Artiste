@@ -134,6 +134,7 @@ function TourCard({ tour, onClick }: { tour: Tour; onClick: () => void }) {
     <Card className="bg-white/90 backdrop-blur-sm border-2 border-amber-300 shadow-lg cursor-pointer transition hover:-translate-y-0.5 hover:shadow-xl focus-within:ring-2 focus-within:ring-[#ff7a45] overflow-hidden">
       <button
         type="button"
+        data-testid="tour-card"
         onClick={onClick}
         className="w-full text-left"
         aria-label={`${tour.title}, ${dateStr} à ${timeStr}. ${

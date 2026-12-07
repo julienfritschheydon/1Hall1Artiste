@@ -110,7 +110,7 @@ export function TourRegistrationForm({ tour, placesLeft }: { tour: Tour; placesL
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" aria-labelledby={fieldId("legend")}>
+    <form onSubmit={handleSubmit} className="space-y-4" aria-labelledby={fieldId("legend")} data-testid="reservation-form">
       <h3 id={fieldId("legend")} className="font-bold text-lg text-[#1a2138]">
         S'inscrire
       </h3>
@@ -135,6 +135,7 @@ export function TourRegistrationForm({ tour, placesLeft }: { tour: Tour; placesL
         </label>
         <Input
           id={fieldId("email")}
+          data-testid="reservation-email"
           name="email"
           type="email"
           autoComplete="email"
@@ -154,6 +155,7 @@ export function TourRegistrationForm({ tour, placesLeft }: { tour: Tour; placesL
           </label>
           <Input
             id={fieldId("firstName")}
+            data-testid="reservation-first-name"
             name="firstName"
             type="text"
             autoComplete="given-name"
@@ -169,6 +171,7 @@ export function TourRegistrationForm({ tour, placesLeft }: { tour: Tour; placesL
           </label>
           <Input
             id={fieldId("lastName")}
+            data-testid="reservation-last-name"
             name="lastName"
             type="text"
             autoComplete="family-name"
@@ -250,6 +253,7 @@ export function TourRegistrationForm({ tour, placesLeft }: { tour: Tour; placesL
 
       <Button
         type="submit"
+        data-testid="reservation-submit"
         disabled={loading}
         className="w-full text-white"
         style={{ backgroundColor: willWaitlist ? "#b45309" : ORANGE }}
