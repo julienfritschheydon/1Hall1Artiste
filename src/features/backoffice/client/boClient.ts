@@ -241,3 +241,159 @@ export function uploadArtistPhoto(dataUrl: string): Promise<{
     body: JSON.stringify({ dataUrl }),
   });
 }
+
+export function fetchVapidPublicKey(): Promise<{ publicKey: string | null }> {
+  return boCall("push-vapid-key", { method: "GET" });
+}
+
+export function savePushSubscription(sub: {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}): Promise<{ ok: boolean; preferredChannel: "push" }> {
+  return boCall("push-subscribe", {
+    method: "POST",
+    body: JSON.stringify(sub),
+  });
+}
+
+export function updateNotificationPreference(
+  preferredChannel: "push" | "email"
+): Promise<{ ok: boolean; preferredChannel: "push" | "email" }> {
+  return boCall("preferences-update", {
+    method: "POST",
+    body: JSON.stringify({ preferredChannel }),
+  });
+}
+
+export interface BoArtistHomeResponse {
+  edition: BoEditionPublic;
+  profile: {
+    id: string;
+    display_name: string;
+    proposition_type: string;
+    discipline: string;
+  };
+  applicationStatus: string | null;
+  shouldPromptInstall: boolean;
+  currentTask: {
+    id: string;
+    code: string;
+    title: string;
+    description: string;
+    dueAt: string | null;
+    actionRoute: string;
+    progressDone?: number;
+    progressTotal?: number;
+  } | null;
+  agreed: {
+    venue: string;
+    neighbors: string;
+    days: string;
+    equipment: string;
+    referent: string;
+  };
+  timeline: Array<{
+    code: string;
+    label: string;
+    state: "done" | "current" | "upcoming";
+    dateLabel: string;
+  }>;
+}
+
+export function fetchArtistHome(profileId: string): Promise<BoArtistHomeResponse> {
+  return boCall("artist-home", { method: "GET" }, { profileId });
+}
+
+export interface BoWorkflowStep {
+  id: string;
+  code: string;
+  title: string;
+  target_role: "artist" | "referent" | "orga";
+  trigger_type: "date" | "event";
+  trigger_date_field: string | null;
+  trigger_offset_days: number;
+  trigger_event: string | null;
+  action_label: string;
+  action_route: string;
+  reminder_after_days: number | null;
+  email_fallback_after_days: number | null;
+  alert_orga_after_days: number | null;
+  notification_template: string;
+  active: boolean;
+  sort_order: number;
+}
+
+export interface BoOrgaHomeResponse {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    daysUntilFestival: number | null;
+  };
+  currentStep: {
+    id: string;
+    title: string;
+    doneCount: number;
+    totalCount: number;
+  } | null;
+  overdueTasks: Array<{
+    id: string;
+    personName: string;
+    stepTitle: string;
+    preferredChannel: string;
+    remindersSent: number;
+  }>;
+  overdueTotal: number;
+  counts: {
+    submittedApplications: number;
+    pendingConcertSlots: number;
+    unreadConversations: number;
+    pendingRecoveries: number;
+  };
+  pendingRecoveries: Array<{
+    id: string;
+    artist_name: string;
+    old_email: string;
+    new_email: string;
+    created_at: string;
+  }>;
+  upcomingSteps: Array<{
+    id: string;
+    title: string;
+    targetRole: string;
+    whenLabel: string;
+  }>;
+}
+
+export function fetchOrgaHome(): Promise<BoOrgaHomeResponse> {
+  return boCall("orga-home", { method: "GET" });
+}
+
+export function remindOrgaTask(taskId: string): Promise<{ ok: boolean; mailOk: boolean }> {
+  return boCall("orga-task-remind", {
+    method: "POST",
+    body: JSON.stringify({ taskId }),
+  });
+}
+
+export function fetchOrgaWorkflow(): Promise<{ edition: BoEditionPublic; steps: BoWorkflowStep[] }> {
+  return boCall("orga-workflow-list", { method: "GET" });
+}
+
+export function saveOrgaWorkflowStep(
+  step: Partial<BoWorkflowStep> & { title: string }
+): Promise<{ ok: boolean; step: BoWorkflowStep }> {
+  return boCall("orga-workflow-save", {
+    method: "POST",
+    body: JSON.stringify(step),
+  });
+}
+
+export function sendOrgaWorkflowTest(
+  stepId: string
+): Promise<{ ok: boolean; preview: string; skipped: boolean }> {
+  return boCall("orga-workflow-test", {
+    method: "POST",
+    body: JSON.stringify({ stepId }),
+  });
+}

@@ -1,0 +1,30 @@
+name: ⏰ Moteur de déroulé 2027 (horaire)
+
+# Exécute toutes les heures le moteur idempotent du déroulé 2027 (L2.1) :
+# création des tâches à date, relances uniquement si non fait, secours e-mail J+3,
+# alerte orga après la dernière relance.
+# Utilise GitHub Actions pour respecter la limite d'1 cron/jour du plan Vercel Hobby.
+on:
+  schedule:
+    - cron: '15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  tick:
+    name: Exécuter le moteur de déroulé
+    runs-on: ubuntu-latest
+    steps:
+      - name: Déclencher /api/bo?action=cron-tick
+        env:
+          SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "::error::CRON_SECRET absent des secrets du dépôt"
+            exit 1
+          fi
+          base="${SITE_URL:-https://www.1hall1artiste.fr}"
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${base}/api/bo?action=cron-tick"

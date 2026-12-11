@@ -19,10 +19,11 @@ import {
 } from "../client/boClient";
 import { BoApplicationForm } from "../components/BoApplicationForm";
 import { BoApplicationSent } from "../components/BoApplicationSent";
+import { BoArtistHome } from "../components/BoArtistHome";
 import { BoProfileFound, type ApplicationStartTarget } from "../components/BoProfileFound";
 import "../theme.css";
 
-type Step = "loading" | "email" | "code" | "recovery" | "authenticated" | "form" | "submitted";
+type Step = "loading" | "email" | "code" | "recovery" | "authenticated" | "home" | "form" | "submitted";
 
 function formatCloseDate(iso: string | null | undefined): string {
   if (!iso) return "28 février";
@@ -80,9 +81,12 @@ export default function BoArtistAuth() {
         setEdition(res.edition);
         if (res.authenticated && res.person) {
           setPerson(res.person);
-          setProfiles(res.artistProfiles ?? []);
-          setApplications(res.applications ?? []);
-          setStep("authenticated");
+          const profs = res.artistProfiles ?? [];
+          const apps = res.applications ?? [];
+          setProfiles(profs);
+          setApplications(apps);
+          const hasRetained = apps.some((a) => a.status === "retained");
+          setStep(hasRetained && profs.length > 0 ? "home" : "authenticated");
         } else {
           setStep("email");
         }
@@ -239,7 +243,7 @@ export default function BoArtistAuth() {
     <div className="bo-v4">
       <div className="bo-v4-shell">
         {/* Bandeau supérieur (masqué quand les écrans dédiés rendent leur propre en-tête V4) */}
-        {step !== "authenticated" && step !== "form" && (
+        {step !== "authenticated" && step !== "home" && step !== "form" && (
           <header className="bo-top">
             {step === "code" || step === "recovery" ? (
               <button
@@ -539,6 +543,22 @@ export default function BoArtistAuth() {
             submitting={submitting}
             onContinue={(target) => {
               setFormTarget(target);
+              setStep("form");
+            }}
+            onLogout={() => void handleLogout()}
+          />
+        )}
+
+        {/* Écran L2.5 : V4-Accueil (espace artiste retenu) */}
+        {step === "home" && person && profiles.length > 0 && (
+          <BoArtistHome
+            person={person}
+            profiles={profiles}
+            initialProfileId={
+              applications.find((a) => a.status === "retained")?.artist_profile_id || profiles[0].id
+            }
+            onOpenApplication={(pid) => {
+              setFormTarget({ profileId: pid, initialStep: 2 });
               setStep("form");
             }}
             onLogout={() => void handleLogout()}

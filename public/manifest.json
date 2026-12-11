@@ -1,0 +1,26 @@
+{
+  "name": "1 Hall 1 Artiste — Collectif Île Feydeau",
+  "short_name": "1 Hall 1 Artiste",
+  "description": "Programme, carte interactive et espace artiste de 1 Hall 1 Artiste sur l'Île Feydeau à Nantes.",
+  "start_url": "/#/artiste",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf7ec",
+  "theme_color": "#1a2138",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/Logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

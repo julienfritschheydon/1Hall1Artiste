@@ -17,6 +17,21 @@ import {
   handleRequestCode,
   handleVerifyCode,
 } from "./_bo/authHandlers.js";
+import {
+  handleArtistHome,
+  handleOrgaHome,
+  handleOrgaTaskRemind,
+  handleOrgaWorkflowList,
+  handleOrgaWorkflowSave,
+  handleOrgaWorkflowTest,
+} from "./_bo/dashboardHandlers.js";
+import {
+  handlePreferencesUpdate,
+  handlePushSubscribe,
+  handlePushUnsubscribe,
+  handlePushVapidKey,
+} from "./_bo/pushHandlers.js";
+import { handleCronTick } from "./_bo/workflowEngine.js";
 import { BoHttpError } from "./_bo/types.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -47,6 +62,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return await handleApplicationSave(req, res);
       case "application-photo-upload":
         return await handlePhotoUpload(req, res);
+      case "cron-tick":
+        return await handleCronTick(req, res);
+      case "push-vapid-key":
+        return await handlePushVapidKey(req, res);
+      case "push-subscribe":
+        return await handlePushSubscribe(req, res);
+      case "push-unsubscribe":
+        return await handlePushUnsubscribe(req, res);
+      case "preferences-update":
+        return await handlePreferencesUpdate(req, res);
+      case "artist-home":
+        return await handleArtistHome(req, res);
+      case "orga-home":
+        return await handleOrgaHome(req, res);
+      case "orga-task-remind":
+        return await handleOrgaTaskRemind(req, res);
+      case "orga-workflow-list":
+        return await handleOrgaWorkflowList(req, res);
+      case "orga-workflow-save":
+        return await handleOrgaWorkflowSave(req, res);
+      case "orga-workflow-test":
+        return await handleOrgaWorkflowTest(req, res);
       default:
         return res.status(404).json({ error: "Action inconnue", code: "UNKNOWN_ACTION" });
     }

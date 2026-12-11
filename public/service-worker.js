@@ -381,9 +381,56 @@ function cancelNotification(id) {
   console.log(`Service Worker: Notification annulée: ${id}`);
 }
 
+// Réception Web Push (Back-office 2027 — L2.3)
+self.addEventListener('push', event => {
+  let payload = { title: '1 Hall 1 Artiste', body: 'Vous avez une nouvelle action à faire.', url: '/#/artiste' };
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        title: parsed.title || payload.title,
+        body: parsed.body || payload.body,
+        url: parsed.url || payload.url,
+        tag: parsed.tag || 'bo-notification',
+      };
+    } catch {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: getPath('/Logo.png'),
+      badge: getPath('/Logo.png'),
+      tag: payload.tag || 'bo-notification',
+      data: { url: payload.url },
+    })
+  );
+});
+
 // Gérer les clics sur les notifications
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+
+  const targetUrl = event.notification.data && event.notification.data.url;
+  if (targetUrl) {
+    const resolved = new URL(targetUrl, self.location.origin);
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+        for (const client of clientList) {
+          if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+            if ('navigate' in client) client.navigate(resolved.href);
+            return client.focus();
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(resolved.href);
+        }
+      })
+    );
+    return;
+  }
   
   if (event.action === 'open') {
     // Ouvrir l'application sur la page des événements sauvegardés
