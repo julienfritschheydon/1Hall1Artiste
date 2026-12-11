@@ -1,0 +1,303 @@
+/* Design System Back-office V4 — 1 Hall 1 Artiste (PLAN-2027 §8)
+ * Scopé sous .bo-v4 pour ne jamais perturber les styles de l'application publique.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+.bo-v4 {
+  --bo-navy: #1a2138;
+  --bo-blue: #4a5d94;
+  --bo-orange: #ff7a45;
+  --bo-orange-text: #b94a17;
+  --bo-orange-hover: #8f3810;
+  --bo-cream: #fbf7ec;
+  --bo-ai: #5b3b9a;
+  --bo-muted: #5b6478;
+  --bo-border: #ece6d6;
+  --bo-input-border: #d6d2c4;
+  --bo-soft-blue: #f3f5fb;
+
+  min-height: 100dvh;
+  background: var(--bo-cream);
+  color: var(--bo-navy);
+  font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bo-v4-shell {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bo-cream);
+}
+
+.bo-v4 .bo-h {
+  font-family: 'Lora', Georgia, serif;
+}
+
+.bo-v4 .bo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 18px;
+  background: var(--bo-navy);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.bo-v4 .bo-top-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.bo-v4 .bo-hint {
+  font-size: 13px;
+  color: var(--bo-muted);
+  line-height: 1.4;
+}
+
+.bo-v4 .bo-k {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bo-muted);
+}
+
+.bo-v4 .bo-list {
+  background: #ffffff;
+  border: 1px solid var(--bo-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.bo-v4 .bo-li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-top: 1px solid #f0ebdd;
+  font-size: 15px;
+}
+
+.bo-v4 .bo-li:first-child {
+  border-top: 0;
+}
+
+.bo-v4 .bo-card {
+  background: #ffffff;
+  border: 1px solid var(--bo-border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.bo-v4 .bo-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--bo-input-border);
+  background: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--bo-navy);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.bo-v4 .bo-chip.on {
+  background: var(--bo-navy);
+  border-color: var(--bo-navy);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.bo-v4 .bo-inp {
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  border: 1px solid var(--bo-input-border);
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--bo-navy);
+}
+
+.bo-v4 .bo-inp:focus {
+  outline: none;
+  border-color: var(--bo-navy);
+  box-shadow: 0 0 0 3px #ffd9c4;
+}
+
+.bo-v4 .bo-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--bo-navy);
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.bo-v4 .bo-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bo-v4 .bo-btn-p {
+  background: var(--bo-navy);
+  color: #ffffff;
+}
+
+.bo-v4 .bo-btn-s {
+  background: #ffffff;
+  color: var(--bo-navy);
+  border-color: var(--bo-input-border);
+}
+
+.bo-v4 .bo-link {
+  border: 0;
+  background: transparent;
+  padding: 8px 4px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--bo-orange-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.bo-v4 .bo-link:hover {
+  color: var(--bo-orange-hover);
+}
+
+.bo-v4 .bo-digit {
+  box-sizing: border-box;
+  width: 48px;
+  height: 58px;
+  border: 1.5px solid var(--bo-input-border);
+  border-radius: 10px;
+  background: #ffffff;
+  text-align: center;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--bo-navy);
+}
+
+.bo-v4 .bo-digit:focus {
+  outline: none;
+  border-color: var(--bo-navy);
+  box-shadow: 0 0 0 3px #ffd9c4;
+}
+
+.bo-v4 .bo-alert-error {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fdecec;
+  border: 1px solid #f5bcbc;
+  color: #8b1e1e;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.bo-v4 .bo-alert-ok {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eaf7ee;
+  border: 1px solid #b8e2c4;
+  color: #1e5a30;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.bo-v4 .bo-lbl {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.bo-v4 .bo-ta {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--bo-input-border);
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--bo-navy);
+  resize: vertical;
+}
+
+.bo-v4 .bo-ta:focus {
+  outline: none;
+  border-color: var(--bo-navy);
+  box-shadow: 0 0 0 3px #ffd9c4;
+}
+
+.bo-v4 .bo-stp {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: #f6f2e7;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--bo-navy);
+  cursor: pointer;
+}
+
+.bo-v4 .bo-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--bo-input-border);
+  background: #ffffff;
+  color: var(--bo-navy);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.bo-v4 .bo-warn-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff1e0;
+  border: 1px solid #f3c99a;
+  color: #5a3200;
+}

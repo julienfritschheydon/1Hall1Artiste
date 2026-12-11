@@ -41,7 +41,7 @@ const Gallery = lazy(() => import("./pages/Gallery"));
 const AnalyticsDebugger = lazy(() => import("./debug/AnalyticsDebugger"));
 const About = lazy(() => import("./pages/About"));
 const CoordinatesPicker = lazy(() => import("./pages/CoordinatesPicker"));
-const ArtistLogin = lazy(() => import("./pages/ArtistLogin"));
+const BoArtistAuth = lazy(() => import("./features/backoffice/pages/BoArtistAuth"));
 const ArtistEdit = lazy(() => import("./pages/ArtistEdit"));
 const QRCodePage = lazy(() => import("./pages/QRCodePage"));
 const GuidedTours = lazy(() => import("./pages/GuidedTours"));
@@ -136,7 +136,7 @@ const AnimatedRoutes: React.FC = () => {
     { path: '/admin', component: Admin },
     { path: '/coordinates', component: CoordinatesPicker },
     { path: '/location-history', component: LocationHistory },
-    { path: '/artiste', component: ArtistLogin },
+    { path: '/artiste', component: BoArtistAuth },
     { path: '/artiste/edit', component: ArtistEdit },
     { path: '/qr', component: QRCodePage },
     { path: '/rallye', component: Rallye },
@@ -144,6 +144,12 @@ const AnimatedRoutes: React.FC = () => {
   
   // Vérifier si la page actuelle supporte la navigation par gestes
   const isSwipeablePage = isSwipeableRoute(location.pathname);
+
+  // Ne pas imposer le SplashScreen visiteur sur l'espace artiste / orga / référent
+  const isBackofficeRoute =
+    location.pathname.startsWith('/artiste') ||
+    location.pathname.startsWith('/orga') ||
+    location.pathname.startsWith('/referent');
   
   // Fonction pour rendre une route avec le bon wrapper
   const renderRouteElement = (Component: React.ComponentType, enableSwipe: boolean = false): React.ReactElement => (
@@ -153,7 +159,7 @@ const AnimatedRoutes: React.FC = () => {
   );
   
   // Si l'écran d'accueil est actif, le montrer au lieu des routes
-  if (showSplash) {
+  if (showSplash && !isBackofficeRoute) {
     return (
       <SplashScreen 
         onComplete={handleSplashComplete} 
