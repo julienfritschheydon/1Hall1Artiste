@@ -80,6 +80,50 @@ describe("remoteContentService", () => {
       expect(result?.events).toHaveLength(1);
     });
 
+    it("notifie onUpdate lorsque le refresh arrière-plan renvoie un statut mis à jour (ex. mode off)", async () => {
+      writeRawCache(Date.now());
+      const offProgram = {
+        events: [],
+        artists: [],
+        publication: { mode: "off" as const, editionYear: 2027 },
+      };
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => offProgram,
+      });
+      vi.stubGlobal("fetch", fetchMock);
+
+      const onUpdate = vi.fn();
+      const result = await loadProgram({ onUpdate });
+      expect(result?.events).toHaveLength(1);
+
+      await vi.waitFor(() => {
+        expect(onUpdate).toHaveBeenCalledWith(offProgram);
+      });
+    });
+
+    it("contourne le cache edge avec ?fresh= lors d'un forceRefresh", async () => {
+      writeRawCache(Date.now());
+      const offProgram = {
+        events: [],
+        artists: [],
+        publication: { mode: "off" as const, editionYear: 2027 },
+      };
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => offProgram,
+      });
+      vi.stubGlobal("fetch", fetchMock);
+
+      const result = await loadProgram({ forceRefresh: true });
+      expect(result?.events).toHaveLength(0);
+      expect(result?.publication?.mode).toBe("off");
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/^\/api\/program\?fresh=\d+$/),
+        { cache: "no-cache" }
+      );
+    });
+
     it("retombe sur le cache périmé si le fetch échoue", async () => {
       writeRawCache(Date.now() - REMOTE_CACHE_TTL_MS - 1000);
       vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));

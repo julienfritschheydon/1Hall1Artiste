@@ -131,6 +131,19 @@ describe("Cycle de vie de publication /api/program", () => {
     );
   });
 
+  it("désactive le cache edge (no-store) lorsque ?fresh est fourni", async () => {
+    rtdbGet.mockResolvedValue({ mode: "off", editionYear: 2027 });
+
+    const res = makeRes();
+    await programHandler(
+      { method: "GET", headers: {}, query: { fresh: "123" } } as unknown as VercelRequest,
+      res
+    );
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.setHeader).toHaveBeenCalledWith("Cache-Control", "no-store");
+  });
+
   it("verrouille app-settings dans firebase-database-rules.json", () => {
     const rulesPath = path.resolve(process.cwd(), "firebase-database-rules.json");
     const rules = JSON.parse(fs.readFileSync(rulesPath, "utf8"));

@@ -92,7 +92,10 @@ class DataService {
   // Appelé au boot et par le pull-to-refresh.
   public async refreshProgram(opts: { force?: boolean } = {}): Promise<boolean> {
     try {
-      const program = await loadProgram({ forceRefresh: opts.force });
+      const program = await loadProgram({
+        forceRefresh: opts.force,
+        onUpdate: (fresh) => this.applyRemoteProgram(fresh),
+      });
       if (program) {
         this.applyRemoteProgram(program);
         return true;

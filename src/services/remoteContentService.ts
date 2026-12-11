@@ -311,13 +311,17 @@ export function getCachedProgram(): RemoteProgram | null {
   return readCache()?.program ?? null;
 }
 
-export async function fetchRemoteProgram(): Promise<RemoteProgram> {
+export async function fetchRemoteProgram(
+  options: { bypassCache?: boolean } = {}
+): Promise<RemoteProgram> {
   // Source primaire : /api/program (Vercel Function) — applique les overrides artistes
   // (présentation, vignette, réseaux) stockés dans Firebase par-dessus le Google Sheet.
   try {
     logger.info("Fetch du programme distant (/api/program)");
-    // Pas de cache-buster : on s'appuie sur le cache edge Vercel (s-maxage=60s).
-    const res = await fetch(`/api/program`, { cache: "no-cache" });
+    // En refresh forcé (ex. après changement de statut dans l'admin), un query param
+    // dédié contourne le cache edge Vercel pour récupérer immédiatement le nouvel état.
+    const url = options.bypassCache ? `/api/program?fresh=${Date.now()}` : "/api/program";
+    const res = await fetch(url, { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data && Array.isArray(data.events) && Array.isArray(data.artists)) {
@@ -369,23 +373,30 @@ export async function fetchRemoteProgram(): Promise<RemoteProgram> {
 }
 
 // Charge le programme avec stratégie : cache valide → renvoie le cache et
-// déclenche un refresh en arrière-plan ; sinon fetch direct ; en cas d'échec
-// total, renvoie null pour laisser place aux données bundlées.
-export async function loadProgram(options: { forceRefresh?: boolean } = {}): Promise<RemoteProgram | null> {
+// déclenche un refresh en arrière-plan (en notifiant `onUpdate` dès réception) ;
+// sinon fetch direct ; en cas d'échec total, renvoie null pour laisser place aux
+// données bundlées.
+export async function loadProgram(
+  options: { forceRefresh?: boolean; onUpdate?: (program: RemoteProgram) => void } = {}
+): Promise<RemoteProgram | null> {
   const cached = readCache();
   const cacheValid =
     cached !== null && Date.now() - cached.fetchedAt < REMOTE_CACHE_TTL_MS;
 
   if (!options.forceRefresh && cacheValid) {
-    // Refresh en arrière-plan, sans attendre.
-    fetchRemoteProgram().catch((e) =>
-      logger.warn("Refresh arrière-plan échoué, on garde le cache", e)
-    );
+    // Refresh en arrière-plan, sans bloquer l'affichage initial, puis propagation à l'UI.
+    fetchRemoteProgram()
+      .then((fresh) => {
+        options.onUpdate?.(fresh);
+      })
+      .catch((e) =>
+        logger.warn("Refresh arrière-plan échoué, on garde le cache", e)
+      );
     return cached!.program;
   }
 
   try {
-    return await fetchRemoteProgram();
+    return await fetchRemoteProgram({ bypassCache: Boolean(options.forceRefresh) });
   } catch (e) {
     logger.error("Fetch du programme distant échoué", e);
     return cached?.program ?? null;

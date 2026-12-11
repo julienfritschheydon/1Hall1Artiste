@@ -241,10 +241,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const publication = await getProgramPublication();
+    const bypassEdgeCache = req.query?.fresh !== undefined;
+    const cacheHeader = bypassEdgeCache
+      ? "no-store"
+      : publication.mode === "off"
+        ? "s-maxage=15, stale-while-revalidate=30"
+        : "s-maxage=30, stale-while-revalidate=30";
 
     // Mode OFF (pause après les Journées du Patrimoine) : on ne renvoie aucun artiste de l'édition passée.
     if (publication.mode === "off") {
-      res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=300");
+      res.setHeader("Cache-Control", cacheHeader);
       return res.status(200).json({
         events: [],
         artists: [],
@@ -285,8 +291,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     console.log(`[program] (${publication.mode}) ${program.events.length} events, ${program.artists.length} artistes`);
 
-    // Cache court (60s) pour que les éditions artistes et le statut de publication apparaissent vite.
-    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=3600");
+    // Cache court sans fenêtre stale d'1h pour que les changements de statut (off/building/live)
+    // et les éditions artistes apparaissent vite ; `no-store` si `?fresh` est demandé.
+    res.setHeader("Cache-Control", cacheHeader);
     return res.status(200).json(program);
   } catch (err) {
     console.error("[program] Erreur fetch Sheets:", err);
