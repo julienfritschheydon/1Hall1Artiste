@@ -397,3 +397,222 @@ export function sendOrgaWorkflowTest(
     body: JSON.stringify({ stepId }),
   });
 }
+
+export interface BoSelectionCandidate {
+  id: string;
+  artist_profile_id: string;
+  display_name: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string;
+  proposition_type: string;
+  discipline: string;
+  presentation: string;
+  photo_path: string | null;
+  website: string;
+  instagram: string;
+  facebook: string;
+  past_editions: number[];
+  artwork_format: string;
+  artwork_count: number | null;
+  dispositions: string[];
+  desired_neighbor: string;
+  days_mode: "sat" | "sun" | "both";
+  night_storage_needed: boolean;
+  night_storage_details: string;
+  schedule_constraints: string;
+  message_to_orga: string;
+  status: "submitted" | "retained" | "maybe" | "rejected";
+  internal_note: string;
+  result_notified_at: string | null;
+  submitted_at: string | null;
+}
+
+export interface BoSelectionListResponse {
+  edition: { id: string; year: number; label: string };
+  counts: {
+    total: number;
+    toReview: number;
+    retained: number;
+    maybe: number;
+    rejected: number;
+    unnotified: number;
+  };
+  disciplineCounts: Record<string, number>;
+  candidates: BoSelectionCandidate[];
+}
+
+export function fetchOrgaSelection(): Promise<BoSelectionListResponse> {
+  return boCall("orga-selection-list", { method: "GET" });
+}
+
+export function decideSelection(input: {
+  applicationId: string;
+  status: "submitted" | "retained" | "maybe" | "rejected";
+  internalNote: string;
+}): Promise<{ ok: boolean }> {
+  return boCall("orga-selection-decide", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function announceSelectionResults(): Promise<{
+  ok: boolean;
+  notifiedRetained: number;
+  notifiedRejected: number;
+  failed: number;
+}> {
+  return boCall("orga-selection-announce", { method: "POST" });
+}
+
+export interface BoVenueFact {
+  id: string;
+  venue_id: string;
+  category: string;
+  label: string;
+  details: string;
+  requires_electricity: boolean;
+}
+
+export interface BoVenueZone {
+  id: string;
+  venue_id: string;
+  name: string;
+  description: string;
+  max_artists: number;
+}
+
+export interface BoVenueFull {
+  id: string;
+  public_location_id: string | null;
+  name: string;
+  address: string;
+  capacity: number;
+  is_concert_venue: boolean;
+  notes: string;
+  placedCount: number;
+  referent: { full_name: string; email: string; phone: string } | null;
+  facts: BoVenueFact[];
+  zones: BoVenueZone[];
+}
+
+export interface BoPlacementArtist {
+  id: string;
+  artist_profile_id: string;
+  display_name: string;
+  photo_path: string | null;
+  proposition_type: string;
+  discipline: string;
+  artwork_format: string;
+  artwork_count: number | null;
+  dispositions: string[];
+  desired_neighbor: string;
+  days_mode: "sat" | "sun" | "both";
+  placement: {
+    id: string;
+    venue_id: string;
+    venue_zone_id: string | null;
+    status: "proposed" | "confirmed" | "question";
+  } | null;
+}
+
+export function fetchOrgaPlacements(): Promise<{
+  edition: { id: string; year: number; label: string };
+  artists: BoPlacementArtist[];
+  venues: BoVenueFull[];
+}> {
+  return boCall("orga-placement-list", { method: "GET" });
+}
+
+export function proposePlacement(input: {
+  applicationId: string;
+  venueId: string;
+  venueZoneId?: string | null;
+}): Promise<{ ok: boolean }> {
+  return boCall("orga-placement-propose", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function saveOrgaVenue(input: Record<string, unknown>): Promise<{ ok: boolean }> {
+  return boCall("orga-venue-save", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export interface BoArtistVenueResponse {
+  placement: {
+    id: string;
+    venue_id: string;
+    venue_zone_id: string | null;
+    status: "proposed" | "confirmed" | "question";
+  } | null;
+  venue: {
+    id: string;
+    name: string;
+    address: string;
+    notes: string;
+  } | null;
+  zone: { id: string; name: string; description: string } | null;
+  facts: BoVenueFact[];
+  referent: { id: string; full_name: string; email: string; phone: string } | null;
+}
+
+export function fetchArtistVenue(profileId: string): Promise<BoArtistVenueResponse> {
+  return boCall("artist-venue-get", { method: "GET" }, { profileId });
+}
+
+export function respondToPlacement(
+  placementId: string,
+  decision: "confirmed" | "question"
+): Promise<{ ok: boolean; placement: BoArtistVenueResponse["placement"] }> {
+  return boCall("artist-placement-respond", {
+    method: "POST",
+    body: JSON.stringify({ placementId, decision }),
+  });
+}
+
+export interface BoConcertSlot {
+  id: string;
+  day_code: "sat" | "sun";
+  start_time: string;
+  end_time: string;
+  taken: boolean;
+  isMine: boolean;
+  booking: {
+    id: string;
+    status: "chosen" | "validated";
+    ensembleName: string | null;
+  } | null;
+}
+
+export interface BoConcertSlotsResponse {
+  edition: { id: string; year: number; label: string };
+  myApplicationId: string | null;
+  slots: BoConcertSlot[];
+  unbookedEnsembles: Array<{ applicationId: string; displayName: string }>;
+}
+
+export function fetchConcertSlots(profileId?: string): Promise<BoConcertSlotsResponse> {
+  return boCall("concert-slots-list", { method: "GET" }, profileId ? { profileId } : undefined);
+}
+
+export function bookConcertSlot(slotId: string, applicationId: string): Promise<{ ok: boolean }> {
+  return boCall("concert-slot-book", {
+    method: "POST",
+    body: JSON.stringify({ slotId, applicationId }),
+  });
+}
+
+export function decideConcertBooking(
+  bookingId: string,
+  decision: "validated" | "refused"
+): Promise<{ ok: boolean }> {
+  return boCall("orga-concert-decide", {
+    method: "POST",
+    body: JSON.stringify({ bookingId, decision }),
+  });
+}

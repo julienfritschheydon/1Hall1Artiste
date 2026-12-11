@@ -17,6 +17,7 @@ import {
   locationSet,
 } from "./_sheets.js";
 import { fetchArtistOverrides, applyOverrides } from "./_overrides.js";
+import { loadPublicProgramFromSupabase } from "./_bo/programBridge.js";
 
 export type ProgramPublicationMode = "off" | "building" | "live";
 
@@ -254,6 +255,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({
         events: [],
         artists: [],
+        publication,
+        fetchedAt: Date.now(),
+      });
+    }
+
+    // Pont Back-office 2027 (Supabase) : zéro ressaisie dès que editions.program_source = 'supabase'.
+    const supabaseProgram = await loadPublicProgramFromSupabase();
+    if (supabaseProgram) {
+      res.setHeader("Cache-Control", cacheHeader);
+      return res.status(200).json({
+        events: supabaseProgram.events,
+        artists: supabaseProgram.artists,
         publication,
         fetchedAt: Date.now(),
       });

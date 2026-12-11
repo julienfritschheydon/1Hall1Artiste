@@ -41,8 +41,20 @@ describe("L2.5 — BoArtistHome (V4-Accueil)", () => {
   });
 
   it("affiche la tâche du moment, ce qui est convenu, le déroulé et les 3 onglets", async () => {
-    vi.mocked(apiFetch).mockResolvedValue(
-      new Response(
+    vi.mocked(apiFetch).mockImplementation(async (path) => {
+      if (path.includes("action=artist-venue-get")) {
+        return new Response(
+          JSON.stringify({
+            placement: { id: "pl-1", venue_id: "v-1", venue_zone_id: null, status: "confirmed" },
+            venue: { id: "v-1", name: "8 quai Turenne", address: "", notes: "" },
+            zone: null,
+            facts: [],
+            referent: { id: "p-ref", full_name: "Hélène D.", email: "helene.d@exemple.fr", phone: "" },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
         JSON.stringify({
           edition: { id: "ed-2027", year: 2027, label: "Édition 2027", status: "planning" },
           profile: { id: "ap-1", display_name: "Claire Mahé", proposition_type: "Exposition", discipline: "Peinture" },
@@ -71,8 +83,8 @@ describe("L2.5 — BoArtistHome (V4-Accueil)", () => {
           ],
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
-      )
-    );
+      );
+    });
 
     render(
       <BoArtistHome
@@ -91,9 +103,9 @@ describe("L2.5 — BoArtistHome (V4-Accueil)", () => {
     expect(screen.getByText("Tom Rivière, Inès Garnier")).toBeInTheDocument();
     expect(screen.getByText("1 table · 2 chaises · 3 grilles")).toBeInTheDocument();
 
-    // Navigation vers l'onglet Mon lieu
+    // Navigation vers l'onglet Mon lieu (BoArtistVenue)
     fireEvent.click(screen.getByRole("button", { name: "Mon lieu" }));
-    expect(screen.getByText(/Référent·e : Hélène D\./)).toBeInTheDocument();
+    expect(await screen.findByText("Hélène D.")).toBeInTheDocument();
   });
 
   it("propose V4-Installer quand l'artiste est retenu·e sans abonnement push", async () => {

@@ -18,6 +18,11 @@ import {
   handleVerifyCode,
 } from "./_bo/authHandlers.js";
 import {
+  handleConcertSlotBook,
+  handleConcertSlotsList,
+  handleOrgaConcertDecide,
+} from "./_bo/concertHandlers.js";
+import {
   handleArtistHome,
   handleOrgaHome,
   handleOrgaTaskRemind,
@@ -31,6 +36,19 @@ import {
   handlePushUnsubscribe,
   handlePushVapidKey,
 } from "./_bo/pushHandlers.js";
+import {
+  handleArtistPlacementRespond,
+  handleArtistVenueGet,
+  handleOrgaPlacementList,
+  handleOrgaPlacementPropose,
+  handleOrgaVenueSave,
+  handleOrgaVenuesList,
+} from "./_bo/placementHandlers.js";
+import {
+  handleOrgaSelectionAnnounce,
+  handleOrgaSelectionDecide,
+  handleOrgaSelectionList,
+} from "./_bo/selectionHandlers.js";
 import { handleCronTick } from "./_bo/workflowEngine.js";
 import { BoHttpError } from "./_bo/types.js";
 
@@ -84,6 +102,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return await handleOrgaWorkflowSave(req, res);
       case "orga-workflow-test":
         return await handleOrgaWorkflowTest(req, res);
+      case "orga-selection-list":
+        return await handleOrgaSelectionList(req, res);
+      case "orga-selection-decide":
+        return await handleOrgaSelectionDecide(req, res);
+      case "orga-selection-announce":
+        return await handleOrgaSelectionAnnounce(req, res);
+      case "orga-venues-list":
+        return await handleOrgaVenuesList(req, res);
+      case "orga-venue-save":
+        return await handleOrgaVenueSave(req, res);
+      case "orga-placement-list":
+        return await handleOrgaPlacementList(req, res);
+      case "orga-placement-propose":
+        return await handleOrgaPlacementPropose(req, res);
+      case "artist-venue-get":
+        return await handleArtistVenueGet(req, res);
+      case "artist-placement-respond":
+        return await handleArtistPlacementRespond(req, res);
+      case "concert-slots-list":
+        return await handleConcertSlotsList(req, res);
+      case "concert-slot-book":
+        return await handleConcertSlotBook(req, res);
+      case "orga-concert-decide":
+        return await handleOrgaConcertDecide(req, res);
       default:
         return res.status(404).json({ error: "Action inconnue", code: "UNKNOWN_ACTION" });
     }

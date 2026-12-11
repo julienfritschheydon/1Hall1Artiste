@@ -5,17 +5,22 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Home, ListChecks, Music, Package, Users } from "lucide-react";
 import { fetchBoSession, type BoPerson } from "../client/boClient";
+import { BoOrgaConcerts } from "../components/BoOrgaConcerts";
 import { BoOrgaDeroule } from "../components/BoOrgaDeroule";
 import { BoOrgaHome } from "../components/BoOrgaHome";
+import { BoOrgaPlacement } from "../components/BoOrgaPlacement";
+import { BoOrgaSelection } from "../components/BoOrgaSelection";
 import "../theme.css";
 
 type OrgaTab = "accueil" | "artistes" | "concerts" | "materiel" | "deroule";
+type ArtistesSubTab = "selection" | "placement" | "venues";
 
 export default function BoOrgaShell() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [person, setPerson] = useState<BoPerson | null>(null);
   const [activeTab, setActiveTab] = useState<OrgaTab>("accueil");
+  const [artistesSubTab, setArtistesSubTab] = useState<ArtistesSubTab>("selection");
 
   useEffect(() => {
     let cancelled = false;
@@ -78,25 +83,66 @@ export default function BoOrgaShell() {
           />
         )}
 
+        {activeTab === "artistes" && (
+          <>
+            <div
+              style={{
+                display: "flex",
+                gap: 6,
+                padding: "10px 16px",
+                background: "#1a2138",
+                borderTop: "1px solid #2b3556",
+              }}
+            >
+              {(
+                [
+                  ["selection", "Sélection"],
+                  ["placement", "Placer"],
+                  ["venues", "Lieux"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setArtistesSubTab(id)}
+                  style={{
+                    flex: 1,
+                    minHeight: 36,
+                    borderRadius: 8,
+                    border: "1px solid #4a5680",
+                    background: artistesSubTab === id ? "#ff7a45" : "transparent",
+                    color: artistesSubTab === id ? "#1a2138" : "#ffffff",
+                    font: "inherit",
+                    fontSize: 14,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {artistesSubTab === "selection" && <BoOrgaSelection />}
+            {artistesSubTab === "placement" && <BoOrgaPlacement mode="placement" />}
+            {artistesSubTab === "venues" && <BoOrgaPlacement mode="venues" />}
+          </>
+        )}
+
+        {activeTab === "concerts" && <BoOrgaConcerts />}
+
         {activeTab === "deroule" && <BoOrgaDeroule />}
 
-        {(activeTab === "artistes" || activeTab === "concerts" || activeTab === "materiel") && (
+        {activeTab === "materiel" && (
           <>
             <header className="bo-top">
-              <span className="bo-h" style={{ fontSize: 18, fontWeight: 700 }}>
-                {activeTab === "artistes" && "Artistes & Sélection"}
-                {activeTab === "concerts" && "Concerts"}
-                {activeTab === "materiel" && "Matériel"}
-              </span>
+              <span className="bo-h" style={{ fontSize: 18, fontWeight: 700 }}>Matériel</span>
               <span className="bo-pill" style={{ background: "#33406a", color: "#ffffff" }}>Orga</span>
             </header>
             <main style={{ padding: "20px 16px 90px", display: "flex", flexDirection: "column", gap: 14 }}>
               <div className="bo-card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <strong className="bo-h" style={{ fontSize: 20 }}>Prochaine phase</strong>
                 <span className="bo-hint">
-                  {activeTab === "materiel"
-                    ? "Cet onglet sera activé en Phase 4 (catalogue, arbitrage, bon de commande PDF, retours)."
-                    : "Cet onglet sera activé en Phase 3 (sélection, fiches lieux, placement et créneaux concerts)."}
+                  Cet onglet sera activé en Phase 4 (catalogue, arbitrage, bon de commande PDF, retours).
                 </span>
               </div>
               <button type="button" className="bo-btn bo-btn-s" onClick={() => navigate("/admin")}>

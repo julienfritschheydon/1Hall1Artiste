@@ -10,6 +10,8 @@ import {
   type BoArtistProfileSummary,
   type BoPerson,
 } from "../client/boClient";
+import { BoArtistConcertSlot } from "./BoArtistConcertSlot";
+import { BoArtistVenue } from "./BoArtistVenue";
 import { BoInstallApp } from "./BoInstallApp";
 
 export type ArtistTab = "accueil" | "lieu" | "jourj";
@@ -420,12 +422,11 @@ export function BoArtistHome({
         )}
 
         {!loading && data && activeTab === "lieu" && (
-          <section className="bo-card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <span className="bo-k">Mon lieu</span>
-            <strong className="bo-h" style={{ fontSize: 22 }}>{data.agreed.venue}</strong>
-            <span className="bo-hint">Référent·e : {data.agreed.referent}</span>
-            <span className="bo-hint">Avec : {data.agreed.neighbors}</span>
-          </section>
+          data.profile.proposition_type === "Concert / musique" ? (
+            <BoArtistConcertSlot profileId={profileId} />
+          ) : (
+            <BoArtistVenue profileId={profileId} />
+          )
         )}
 
         {!loading && data && activeTab === "jourj" && (
