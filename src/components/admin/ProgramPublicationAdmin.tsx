@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useData } from '@/hooks/useData';
+import { apiFetch } from '@/lib/apiClient';
 import { getAdminToken } from '@/services/adminAuth';
 import type {
   ProgramPublicationMode,
@@ -67,7 +68,7 @@ export function ProgramPublicationAdmin() {
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/program', {
+      const res = await apiFetch('/api/program', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
