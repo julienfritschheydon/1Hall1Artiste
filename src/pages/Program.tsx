@@ -21,6 +21,7 @@ import { useTours } from "@/hooks/useTours";
 import { TourDetailsModal } from "@/components/TourDetailsModal";
 import { TourCardModern } from "@/components/TourCardModern";
 import { groupToursByDayAndTime } from "@/utils/groupTours";
+import { getPatrimoineWeekend } from "@/utils/patrimoineDates";
 
 const DAY_INDEX: Record<Day, number> = { samedi: 6, dimanche: 0 };
 const toursByDay = (tours: Tour[], day: Day) =>
@@ -29,7 +30,7 @@ const toursByDay = (tours: Tour[], day: Day) =>
 const Program = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { events: allRemoteEvents, isLoading: eventsLoading } = useEvents();
+  const { events: allRemoteEvents, publication, isLoading: eventsLoading } = useEvents();
   const getEventsByDay = (day: Day) =>
     allRemoteEvents.filter(e => e.days.includes(day));
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
@@ -245,6 +246,50 @@ const Program = () => {
 
       {/* Contenu décalé de la hauteur mesurée du header */}
       <div className="container mx-auto px-4 max-w-4xl relative z-10" style={{ paddingTop: headerHeight + 16 }}>
+        {publication?.mode === 'off' ? (
+          <div className="rounded-2xl border-2 border-amber-300 bg-[#fffbf0] p-6 text-center space-y-3 shadow-sm my-4">
+            <div className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+              ⏸️ Entre deux éditions
+            </div>
+            <h2 className="text-xl font-bold text-[#1a2138]">
+              Le programme {publication.editionYear} arrive bientôt !
+            </h2>
+            <p className="text-sm text-[#5b5340] max-w-md mx-auto leading-relaxed">
+              {publication.message ||
+                (() => {
+                  const w = getPatrimoineWeekend(publication.editionYear);
+                  return `Rendez-vous les ${w.saturdayDay} et ${w.sundayDay} septembre ${publication.editionYear} pour les prochaines Journées du Patrimoine sur l'Île Feydeau. En attendant, explorez le quartier en famille !`;
+                })()}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => navigate('/rallye')}
+                className="px-4 py-2.5 rounded-xl text-sm font-bold text-white"
+                style={{ backgroundColor: '#EA580C' }}
+              >
+                🧭 Jouer au Rallye BD
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/map')}
+                className="px-4 py-2.5 rounded-xl text-sm font-bold border-2 border-[#1a2138] bg-white text-[#1a2138]"
+              >
+                🏛️ Histoire des immeubles
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+        {publication?.mode === 'building' && (
+          <div className="mb-4 rounded-xl border border-amber-300 bg-[#fff8e7] px-3.5 py-2.5 text-sm text-[#5b5340]">
+            <strong className="text-[#1a2138]">
+              🛠️ Édition {publication.editionYear} en cours de construction :
+            </strong>{' '}
+            {publication.message ||
+              `le programme se remplit progressivement au fil des inscriptions (${allRemoteEvents.length} rendez-vous déjà annoncés).`}
+          </div>
+        )}
         {/* Le filtre s'est positionné tout seul sur aujourd'hui : le dire, et
             offrir le retour au week-end entier, sinon on croit à un programme
             amputé. */}
@@ -304,6 +349,8 @@ const Program = () => {
             </section>
           );
         })}
+          </>
+        )}
       </div>
 
       <EventDetails 

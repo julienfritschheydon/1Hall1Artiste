@@ -103,6 +103,7 @@ export const useData = () => {
     events: state.events,
     locations: state.locations,
     artists: state.artists,
+    publication: state.publication,
     remoteApplied: state.remoteApplied,
     isLoading: state.isLoading,
     error: state.error,
@@ -139,6 +140,7 @@ export const useData = () => {
 export const useEvents = () => {
   const { 
     events, 
+    publication,
     isLoading, 
     error, 
     getEventById, 
@@ -150,6 +152,7 @@ export const useEvents = () => {
   
   return {
     events,
+    publication,
     isLoading,
     error,
     getEventById,

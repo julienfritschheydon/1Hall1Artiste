@@ -13,6 +13,7 @@ import { useData } from '@/hooks/useData';
 import { setRallyeDetourReturn } from '@/hooks/useRallyeProgress';
 import { trackRallyeStat } from '@/services/rallyeStatsService';
 import type { RallyeQuestion, RallyeStep } from '@/types/rallye';
+import { isPatrimoineWeekend } from '@/utils/patrimoineDates';
 
 interface RallyeVictorySheetProps {
   question: RallyeQuestion;
@@ -37,7 +38,8 @@ export const RallyeVictorySheet: React.FC<RallyeVictorySheetProps> = ({
   const { getEventsByLocationId } = useData();
 
   const nearbyEvent = useMemo(() => {
-    if (!lastInStep) return null;
+    // Les expositions/concerts ne sont ouverts que le 3e week-end de septembre (Journées du Patrimoine).
+    if (!lastInStep || !isPatrimoineWeekend()) return null;
     for (const locId of step.nearbyLocationIds) {
       const evs = getEventsByLocationId(locId);
       if (evs.length > 0) return evs[0];

@@ -22,9 +22,19 @@ import { createLogger } from "@/utils/logger";
 
 const logger = createLogger("RemoteContent");
 
+export type ProgramPublicationMode = "off" | "building" | "live";
+
+export interface ProgramPublicationState {
+  mode: ProgramPublicationMode;
+  editionYear: number;
+  message?: string;
+  updatedAt?: string;
+}
+
 export type RemoteProgram = {
   events: Event[];
   artists: Artist[];
+  publication?: ProgramPublicationState;
 };
 
 type CachedProgram = {
@@ -316,7 +326,11 @@ export async function fetchRemoteProgram(): Promise<RemoteProgram> {
         ...e,
         locationName: locations.find((l) => l.id === e.locationId)?.name ?? e.locationName,
       }));
-      const program: RemoteProgram = { events, artists: data.artists };
+      const publication =
+        data.publication && typeof data.publication.mode === "string"
+          ? (data.publication as ProgramPublicationState)
+          : undefined;
+      const program: RemoteProgram = { events, artists: data.artists, publication };
       logger.info(
         `Programme distant (/api/program) : ${program.events.length} events, ${program.artists.length} artistes`
       );

@@ -23,6 +23,10 @@
     "rallye-stats": {
       ".read": false,
       ".write": false
+    },
+    "app-settings": {
+      ".read": false,
+      ".write": false
     }
   }
 }

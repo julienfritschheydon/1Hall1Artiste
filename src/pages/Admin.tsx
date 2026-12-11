@@ -21,6 +21,7 @@ import { EventManagement } from "@/components/admin/EventManagement";
 import { GuideCodesAdmin } from "@/components/admin/GuideCodesAdmin";
 import { GuideNamesAdmin } from "@/components/admin/GuideNamesAdmin";
 import { ArtistAdmin } from "@/components/admin/ArtistAdmin";
+import { ProgramPublicationAdmin } from "@/components/admin/ProgramPublicationAdmin";
 import { RallyeStatsAdmin } from "@/components/admin/RallyeStatsAdmin";
 
 // Créer un logger pour le composant Admin
@@ -415,7 +416,8 @@ export default function Admin() {
           </TabsContent>
           
           {/* Onglet de gestion des événements */}
-          <TabsContent value="events">
+          <TabsContent value="events" className="space-y-4">
+            <ProgramPublicationAdmin />
             <EventManagement />
           </TabsContent>
           

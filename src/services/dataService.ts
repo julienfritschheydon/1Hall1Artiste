@@ -3,7 +3,12 @@ import { Location, locations as initialLocations } from "@/data/locations";
 import { Artist, artists as initialArtists } from "@/data/artists";
 import { createLogger } from "@/utils/logger";
 import { validateEvent, validateLocation, formatValidationErrors } from "@/services/validationService";
-import { loadProgram, getCachedProgram, RemoteProgram } from "@/services/remoteContentService";
+import {
+  loadProgram,
+  getCachedProgram,
+  RemoteProgram,
+  type ProgramPublicationState,
+} from "@/services/remoteContentService";
 import { REMOTE_REFRESH_INTERVAL_MS } from "@/config/remoteContent";
 import { filterHiddenEvents, hideEvent } from "@/config/hiddenEvents";
 
@@ -15,6 +20,7 @@ export interface DataState {
   events: Event[];
   locations: Location[];
   artists: Artist[];
+  publication?: ProgramPublicationState;
   isLoading: boolean;
   error: string | null;
   // True dès qu'on a chargé un programme depuis Google Sheets (cache ou fetch).
@@ -71,6 +77,7 @@ class DataService {
       ...this.state,
       events,
       artists: program.artists.filter(artist => keptArtistIds.has(artist.id)),
+      publication: program.publication,
       remoteApplied: true,
       error: null,
     };

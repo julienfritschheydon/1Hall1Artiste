@@ -3,6 +3,8 @@
 // L'app fetch /api/program au lieu de Google Sheets directement.
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { isAdminRequest } from "./_admin.js";
+import { rtdbGet, rtdbPut } from "./_firebase.js";
 import {
   SHEETS,
   csvUrl,
@@ -15,6 +17,44 @@ import {
   locationSet,
 } from "./_sheets.js";
 import { fetchArtistOverrides, applyOverrides } from "./_overrides.js";
+
+export type ProgramPublicationMode = "off" | "building" | "live";
+
+export interface ProgramPublicationState {
+  mode: ProgramPublicationMode;
+  editionYear: number;
+  message?: string;
+  updatedAt?: string;
+}
+
+const PROGRAM_SETTINGS_PATH = "app-settings/program";
+const VALID_MODES = new Set<ProgramPublicationMode>(["off", "building", "live"]);
+
+function defaultEditionYear(): number {
+  const now = new Date();
+  // Après septembre (mois > 8), on prépare déjà l'édition de l'année suivante.
+  return now.getMonth() > 8 ? now.getFullYear() + 1 : now.getFullYear();
+}
+
+async function getProgramPublication(): Promise<ProgramPublicationState> {
+  try {
+    const raw = await rtdbGet<Partial<ProgramPublicationState>>(PROGRAM_SETTINGS_PATH);
+    if (raw && typeof raw.mode === "string" && VALID_MODES.has(raw.mode as ProgramPublicationMode)) {
+      return {
+        mode: raw.mode as ProgramPublicationMode,
+        editionYear:
+          typeof raw.editionYear === "number" && raw.editionYear >= 2025 && raw.editionYear <= 2050
+            ? raw.editionYear
+            : defaultEditionYear(),
+        message: typeof raw.message === "string" && raw.message.trim() ? raw.message.trim().slice(0, 240) : undefined,
+        updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : undefined,
+      };
+    }
+  } catch (err) {
+    console.warn("[program] Lecture app-settings/program échouée, fallback mode live:", err);
+  }
+  return { mode: "live", editionYear: defaultEditionYear() };
+}
 
 const EXPO_HOURS = "12h00 - 19h00";
 
@@ -161,13 +201,58 @@ function buildConcerts(rows: Record<string, string>[], artistIds: Set<string>, e
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // CORS pour dev local (app tourne sur localhost:8082)
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
+  // Mise à jour du cycle de vie de publication du programme (admin authentifié uniquement)
+  if (req.method === "POST") {
+    if (!isAdminRequest(req)) {
+      return res.status(401).json({ error: "Authentification admin requise" });
+    }
+    const b = (req.body || {}) as Record<string, unknown>;
+    const mode = typeof b.mode === "string" ? (b.mode as ProgramPublicationMode) : null;
+    if (!mode || !VALID_MODES.has(mode)) {
+      return res.status(400).json({ error: "Mode invalide (attendu : off, building ou live)" });
+    }
+    const rawYear = Number(b.editionYear);
+    const editionYear =
+      Number.isInteger(rawYear) && rawYear >= 2025 && rawYear <= 2050
+        ? rawYear
+        : defaultEditionYear();
+    const message = typeof b.message === "string" ? b.message.trim().slice(0, 240) : "";
+
+    const publication: ProgramPublicationState = {
+      mode,
+      editionYear,
+      ...(message ? { message } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    await rtdbPut(PROGRAM_SETTINGS_PATH, publication);
+    return res.status(200).json({ ok: true, publication });
+  }
 
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Méthode non autorisée" });
   }
 
   try {
+    const publication = await getProgramPublication();
+
+    // Mode OFF (pause après les Journées du Patrimoine) : on ne renvoie aucun artiste de l'édition passée.
+    if (publication.mode === "off") {
+      res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=300");
+      return res.status(200).json({
+        events: [],
+        artists: [],
+        publication,
+        fetchedAt: Date.now(),
+      });
+    }
+
     const [expoCsv, concertCsv] = await Promise.all([
       fetchCsv(csvUrl(SHEETS.expositions.id, SHEETS.expositions.gid)),
       fetchCsv(csvUrl(SHEETS.concerts.id, SHEETS.concerts.gid)),
@@ -194,12 +279,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const program = {
       events,
       artists,
+      publication,
       fetchedAt: Date.now(),
     };
 
-    console.log(`[program] ${program.events.length} events, ${program.artists.length} artistes`);
+    console.log(`[program] (${publication.mode}) ${program.events.length} events, ${program.artists.length} artistes`);
 
-    // Cache court (60s) pour que les éditions artistes apparaissent vite.
+    // Cache court (60s) pour que les éditions artistes et le statut de publication apparaissent vite.
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=3600");
     return res.status(200).json(program);
   } catch (err) {
