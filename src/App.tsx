@@ -43,6 +43,9 @@ const About = lazy(() => import("./pages/About"));
 const CoordinatesPicker = lazy(() => import("./pages/CoordinatesPicker"));
 const BoArtistAuth = lazy(() => import("./features/backoffice/pages/BoArtistAuth"));
 const BoOrgaShell = lazy(() => import("./features/backoffice/pages/BoOrgaShell"));
+const BoReferentShell = lazy(() =>
+  import("./features/backoffice/pages/BoReferentShell").then((m) => ({ default: m.BoReferentShell }))
+);
 const ArtistEdit = lazy(() => import("./pages/ArtistEdit"));
 const QRCodePage = lazy(() => import("./pages/QRCodePage"));
 const GuidedTours = lazy(() => import("./pages/GuidedTours"));
@@ -139,6 +142,7 @@ const AnimatedRoutes: React.FC = () => {
     { path: '/location-history', component: LocationHistory },
     { path: '/artiste', component: BoArtistAuth },
     { path: '/orga', component: BoOrgaShell },
+    { path: '/referent', component: BoReferentShell },
     { path: '/artiste/edit', component: ArtistEdit },
     { path: '/qr', component: QRCodePage },
     { path: '/rallye', component: Rallye },

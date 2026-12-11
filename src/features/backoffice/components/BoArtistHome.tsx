@@ -11,6 +11,8 @@ import {
   type BoPerson,
 } from "../client/boClient";
 import { BoArtistConcertSlot } from "./BoArtistConcertSlot";
+import { BoArtistEquipment } from "./BoArtistEquipment";
+import { BoArtistJourJ } from "./BoArtistJourJ";
 import { BoArtistVenue } from "./BoArtistVenue";
 import { BoInstallApp } from "./BoInstallApp";
 
@@ -53,6 +55,7 @@ export function BoArtistHome({
 }: BoArtistHomeProps) {
   const [profileId, setProfileId] = useState<string>(initialProfileId);
   const [activeTab, setActiveTab] = useState<ArtistTab>("accueil");
+  const [jourjView, setJourjView] = useState<"jourj" | "equipment">("jourj");
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [dismissInstall, setDismissInstall] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -276,11 +279,17 @@ export function BoArtistHome({
                   type="button"
                   className="bo-btn bo-btn-p"
                   onClick={() => {
-                    if (data.currentTask?.code === "confirm_venue") setActiveTab("lieu");
-                    else if (
+                    if (data.currentTask?.code === "confirm_venue" || data.currentTask?.code === "choose_concert_slot") {
+                      setActiveTab("lieu");
+                    } else if (data.currentTask?.code === "request_equipment") {
+                      setJourjView("equipment");
+                      setActiveTab("jourj");
+                    } else if (
                       data.currentTask?.code === "pickup_equipment" ||
-                      data.currentTask?.code === "return_equipment"
+                      data.currentTask?.code === "return_equipment" ||
+                      data.currentTask?.code === "equipment_granted"
                     ) {
+                      setJourjView("jourj");
                       setActiveTab("jourj");
                     } else {
                       onOpenApplication(profileId);
@@ -430,12 +439,17 @@ export function BoArtistHome({
         )}
 
         {!loading && data && activeTab === "jourj" && (
-          <section className="bo-card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <span className="bo-k">Jour J</span>
-            <strong className="bo-h" style={{ fontSize: 22 }}>Matériel et installation</strong>
-            <span className="bo-hint">Matériel : {data.agreed.equipment}</span>
-            <span className="bo-hint">Référent·e sur place : {data.agreed.referent}</span>
-          </section>
+          jourjView === "equipment" ? (
+            <BoArtistEquipment
+              profileId={profileId}
+              onBack={() => setJourjView("jourj")}
+            />
+          ) : (
+            <BoArtistJourJ
+              profileId={profileId}
+              onOpenEquipment={() => setJourjView("equipment")}
+            />
+          )
         )}
       </main>
 

@@ -616,3 +616,375 @@ export function decideConcertBooking(
     body: JSON.stringify({ bookingId, decision }),
   });
 }
+
+// =============================================================================
+// Phase 4 — Matériel, Bon de commande Ville, Référent, Jour J & Retours
+// =============================================================================
+
+export interface BoEquipmentItem {
+  id: string;
+  code: string;
+  city_ref?: string;
+  label: string;
+  dimensions: string;
+  city_stock: number;
+  sort_order: number;
+  active: boolean;
+}
+
+export interface BoArbitrationLine {
+  code: string;
+  cityRef: string;
+  label: string;
+  cityStock: number;
+  requestedTotal: number;
+  grantedTotal: number;
+  exceedsStock: boolean;
+  remainingToAllocate: number;
+}
+
+export interface BoOrderFormMeta {
+  organizationName: string;
+  responsibleName: string;
+  responsiblePhone: string;
+  responsibleEmail: string;
+  delegateName: string;
+  delegatePhone: string;
+  delegateEmail: string;
+  prefectureNumber: string;
+  billingAddress: string;
+  insuranceNumber: string;
+  eventName: string;
+  eventLocation: string;
+  eventHoursStart: string;
+  eventHoursEnd: string;
+  recipientEmail: string;
+  comments?: string;
+  deliveryPoints: Record<string, { label: string; storageAddress: string }>;
+}
+
+export interface BoMatrixDeliveryPoint {
+  deliveryPoint: string;
+  venues: Array<{
+    venueId: string;
+    venueName: string;
+    address: string;
+    deliveryPoint: string;
+    referentName: string;
+    referentEmail: string;
+    rows: Array<{
+      kind: "artist" | "collective";
+      id: string;
+      label: string;
+      items: Record<string, number>;
+      notes?: string;
+    }>;
+    subtotals: Record<string, number>;
+  }>;
+  totals: Record<string, number>;
+}
+
+export interface BoOrgaEquipmentOverview {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    delivery_date?: string | null;
+    festival_day1_date?: string | null;
+    festival_day2_date?: string | null;
+    return_date?: string | null;
+    order_form_meta?: Partial<BoOrderFormMeta> | null;
+  };
+  catalog: BoEquipmentItem[];
+  venues: Array<{
+    id: string;
+    name: string;
+    address: string;
+    deliveryPoint: string;
+    referentName: string;
+    referentEmail: string;
+  }>;
+  requests: Array<{
+    id: string;
+    application_id: string;
+    artistName: string;
+    venueId: string | null;
+    venueName: string;
+    deliveryPoint: string;
+    mode: string;
+    requested_items: Record<string, number>;
+    granted_items: Record<string, number> | null;
+    needs_electricity: boolean;
+    comment: string;
+  }>;
+  venueAllocations: Array<{
+    id: string;
+    venueId: string;
+    venueName: string;
+    deliveryPoint: string;
+    label: string;
+    items: Record<string, number>;
+    notes: string;
+  }>;
+  arbitration: {
+    lines: BoArbitrationLine[];
+    overStock: BoArbitrationLine[];
+    okItems: BoArbitrationLine[];
+    hasAnyOverGrant: boolean;
+  };
+  matrix: {
+    deliveryPoints: BoMatrixDeliveryPoint[];
+    grandTotals: Record<string, number>;
+  };
+  order: {
+    id: string;
+    status: "draft" | "frozen" | "sent";
+    frozen_at: string | null;
+    sent_at: string | null;
+    recipient_email: string;
+  } | null;
+}
+
+export interface BoArtistEquipmentResponse {
+  edition: { id: string; year: number; label: string; equipment_close_at: string | null };
+  applicationId: string | null;
+  catalog: BoEquipmentItem[];
+  request: {
+    id: string;
+    mode: "same" | "none" | "custom";
+    requested_items: Record<string, number>;
+    granted_items: Record<string, number> | null;
+    needs_electricity: boolean;
+    comment: string;
+    submitted_at: string | null;
+  } | null;
+  venueName: string;
+  referentName: string;
+}
+
+export function fetchArtistEquipment(profileId?: string): Promise<BoArtistEquipmentResponse> {
+  return boCall("artist-equipment-get", { method: "GET" }, profileId ? { profileId } : undefined);
+}
+
+export function saveArtistEquipment(payload: {
+  applicationId: string;
+  mode: "same" | "none" | "custom";
+  requestedItems: Record<string, number>;
+  needsElectricity: boolean;
+  comment: string;
+}): Promise<{ ok: boolean }> {
+  return boCall("artist-equipment-save", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function fetchOrgaEquipmentOverview(): Promise<BoOrgaEquipmentOverview> {
+  return boCall("orga-equipment-overview", { method: "GET" });
+}
+
+export function saveOrgaEquipmentCatalogItem(payload: {
+  id?: string;
+  city_ref?: string;
+  label: string;
+  dimensions: string;
+  city_stock: number;
+  active?: boolean;
+}): Promise<{ ok: boolean; item: BoEquipmentItem }> {
+  return boCall("orga-equipment-catalog-save", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function saveOrgaEquipmentGrant(
+  requestId: string,
+  grantedItems: Record<string, number>
+): Promise<{ ok: boolean }> {
+  return boCall("orga-equipment-grant", {
+    method: "POST",
+    body: JSON.stringify({ requestId, grantedItems }),
+  });
+}
+
+export function saveOrgaVenueAllocation(payload: {
+  id?: string;
+  venueId: string;
+  label: string;
+  items: Record<string, number>;
+  notes?: string;
+}): Promise<{ ok: boolean }> {
+  return boCall("orga-venue-allocation-save", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function deleteOrgaVenueAllocation(id: string): Promise<{ ok: boolean }> {
+  return boCall("orga-venue-allocation-delete", { method: "POST", body: JSON.stringify({ id }) });
+}
+
+export function updateOrgaVenueDeliveryPoint(
+  venueId: string,
+  deliveryPoint: string
+): Promise<{ ok: boolean }> {
+  return boCall("orga-venue-delivery-point", {
+    method: "POST",
+    body: JSON.stringify({ venueId, deliveryPoint }),
+  });
+}
+
+export function freezeOrgaEquipmentOrder(): Promise<{ ok: boolean }> {
+  return boCall("orga-equipment-freeze", { method: "POST", body: JSON.stringify({}) });
+}
+
+export function saveOrgaOrderMeta(meta: Partial<BoOrderFormMeta>): Promise<{ ok: boolean; meta: BoOrderFormMeta }> {
+  return boCall("orga-order-meta-save", { method: "POST", body: JSON.stringify({ meta }) });
+}
+
+export function sendOrgaOrderToCity(
+  recipientEmail?: string
+): Promise<{ ok: boolean; filename: string; simulated: boolean }> {
+  return boCall("orga-order-send", {
+    method: "POST",
+    body: JSON.stringify({ recipientEmail }),
+  });
+}
+
+export async function downloadOrgaOrderPdf(point: string = "all"): Promise<void> {
+  const qs = new URLSearchParams({ action: "orga-order-pdf", point });
+  const res = await apiFetch(`/api/bo?${qs.toString()}`, {
+    method: "GET",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    throw new Error("Impossible de générer le PDF de commande.");
+  }
+  const blob = await res.blob();
+  const disp = res.headers.get("Content-Disposition") || "";
+  const match = disp.match(/filename="([^"]+)"/);
+  const filename = match ? match[1] : `MATERIEL_1HALL1ARTISTE_${point}.pdf`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export interface BoHandoverRecord {
+  id: string;
+  phase: "delivery" | "pickup" | "return";
+  status: "pending" | "artist_declared" | "confirmed" | "discrepancy" | "resolved";
+  items_expected: Record<string, number>;
+  items_actual: Record<string, number>;
+  artist_declared_at: string | null;
+  artist_note: string;
+  referent_confirmed_at: string | null;
+  discrepancy_type: string | null;
+  discrepancy_note: string;
+}
+
+export interface BoReferentOverview {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    delivery_date?: string | null;
+    festival_day1_date?: string | null;
+    festival_day2_date?: string | null;
+  };
+  catalog: BoEquipmentItem[];
+  venues: Array<{
+    id: string;
+    name: string;
+    address: string;
+    deliveryPoint: string;
+    expectedTotals: Record<string, number>;
+    collectiveAllocations: Array<{ id: string; label: string; items: Record<string, number> }>;
+    delivery: BoHandoverRecord | null;
+    artists: Array<{
+      applicationId: string;
+      artistName: string;
+      expectedItems: Record<string, number>;
+      pickup: BoHandoverRecord | null;
+      returnHandover: BoHandoverRecord | null;
+    }>;
+  }>;
+}
+
+export function fetchReferentOverview(): Promise<BoReferentOverview> {
+  return boCall("referent-overview", { method: "GET" });
+}
+
+export function confirmReferentHandover(payload: {
+  venueId: string;
+  applicationId?: string | null;
+  phase: "delivery" | "pickup" | "return";
+  status: "confirmed" | "discrepancy";
+  itemsExpected?: Record<string, number>;
+  itemsActual?: Record<string, number>;
+  discrepancyType?: "missing" | "damaged" | "other";
+  discrepancyNote?: string;
+  discrepancyPhotoDataUrl?: string;
+}): Promise<{ ok: boolean; handover: BoHandoverRecord }> {
+  return boCall("referent-confirm", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export interface BoArtistJourJResponse {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    festival_day1_date?: string | null;
+    festival_day2_date?: string | null;
+  };
+  catalog: BoEquipmentItem[];
+  applicationId: string | null;
+  venue: { id: string; name: string; address: string } | null;
+  referent: { fullName: string; phone: string; email: string } | null;
+  grantedItems: Record<string, number>;
+  pickup: BoHandoverRecord | null;
+  returnHandover: BoHandoverRecord | null;
+}
+
+export function fetchArtistJourJ(profileId?: string): Promise<BoArtistJourJResponse> {
+  return boCall("artist-jourj-get", { method: "GET" }, profileId ? { profileId } : undefined);
+}
+
+export function declareArtistJourJ(payload: {
+  applicationId: string;
+  phase: "pickup" | "return";
+  artistNote?: string;
+}): Promise<{ ok: boolean; handover: BoHandoverRecord }> {
+  return boCall("artist-jourj-declare", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export interface BoOrgaReturnsOverview {
+  edition: { id: string; year: number; label: string; return_date?: string | null };
+  totalExpectedPieces: number;
+  returnedPieces: number;
+  openDiscrepanciesCount: number;
+  discrepancies: Array<{
+    id: string;
+    venueId: string;
+    venueName: string;
+    artistName: string;
+    phase: string;
+    status: string;
+    discrepancyType: string;
+    discrepancyNote: string;
+    artistNote: string;
+    photoUrl: string | null;
+    resolvedAt: string | null;
+  }>;
+  cleanVenues: Array<{ id: string; name: string; referentName: string }>;
+}
+
+export function fetchOrgaReturnsOverview(): Promise<BoOrgaReturnsOverview> {
+  return boCall("orga-returns-overview", { method: "GET" });
+}
+
+export function resolveOrgaReturnDiscrepancy(handoverId: string): Promise<{ ok: boolean }> {
+  return boCall("orga-return-resolve", { method: "POST", body: JSON.stringify({ handoverId }) });
+}
+
+export function sendOrgaReturnsReport(payload: {
+  recipientEmail?: string;
+  comment?: string;
+}): Promise<{ ok: boolean; simulated: boolean }> {
+  return boCall("orga-returns-send-report", { method: "POST", body: JSON.stringify(payload) });
+}

@@ -7,6 +7,7 @@ import { Home, ListChecks, Music, Package, Users } from "lucide-react";
 import { fetchBoSession, type BoPerson } from "../client/boClient";
 import { BoOrgaConcerts } from "../components/BoOrgaConcerts";
 import { BoOrgaDeroule } from "../components/BoOrgaDeroule";
+import { BoOrgaEquipment } from "../components/BoOrgaEquipment";
 import { BoOrgaHome } from "../components/BoOrgaHome";
 import { BoOrgaPlacement } from "../components/BoOrgaPlacement";
 import { BoOrgaSelection } from "../components/BoOrgaSelection";
@@ -136,18 +137,17 @@ export default function BoOrgaShell() {
           <>
             <header className="bo-top">
               <span className="bo-h" style={{ fontSize: 18, fontWeight: 700 }}>Matériel</span>
-              <span className="bo-pill" style={{ background: "#33406a", color: "#ffffff" }}>Orga</span>
-            </header>
-            <main style={{ padding: "20px 16px 90px", display: "flex", flexDirection: "column", gap: 14 }}>
-              <div className="bo-card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <strong className="bo-h" style={{ fontSize: 20 }}>Prochaine phase</strong>
-                <span className="bo-hint">
-                  Cet onglet sera activé en Phase 4 (catalogue, arbitrage, bon de commande PDF, retours).
-                </span>
-              </div>
-              <button type="button" className="bo-btn bo-btn-s" onClick={() => navigate("/admin")}>
-                Ouvrir les outils site public (/admin)
+              <button
+                type="button"
+                className="bo-pill"
+                style={{ background: "#33406a", color: "#ffffff", border: 0, cursor: "pointer" }}
+                onClick={() => navigate("/referent")}
+              >
+                Vue Référent →
               </button>
+            </header>
+            <main style={{ padding: "16px 14px 96px" }}>
+              <BoOrgaEquipment />
             </main>
           </>
         )}

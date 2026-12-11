@@ -37,6 +37,32 @@ import {
   handlePushVapidKey,
 } from "./_bo/pushHandlers.js";
 import {
+  handleArtistEquipmentGet,
+  handleArtistEquipmentSave,
+  handleEquipmentCatalog,
+  handleOrgaEquipmentCatalogSave,
+  handleOrgaEquipmentFreeze,
+  handleOrgaEquipmentGrant,
+  handleOrgaEquipmentOverview,
+  handleOrgaVenueAllocationDelete,
+  handleOrgaVenueAllocationSave,
+  handleOrgaVenueDeliveryPoint,
+} from "./_bo/equipmentHandlers.js";
+import {
+  handleArtistJourJDeclare,
+  handleArtistJourJGet,
+  handleOrgaReturnResolve,
+  handleOrgaReturnsOverview,
+  handleOrgaReturnsSendReport,
+  handleReferentConfirm,
+  handleReferentOverview,
+} from "./_bo/handoverHandlers.js";
+import {
+  handleOrgaOrderMetaSave,
+  handleOrgaOrderPdf,
+  handleOrgaOrderSend,
+} from "./_bo/orderHandlers.js";
+import {
   handleArtistPlacementRespond,
   handleArtistVenueGet,
   handleOrgaPlacementList,
@@ -126,6 +152,46 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return await handleConcertSlotBook(req, res);
       case "orga-concert-decide":
         return await handleOrgaConcertDecide(req, res);
+      case "equipment-catalog":
+        return await handleEquipmentCatalog(req, res);
+      case "orga-equipment-catalog-save":
+        return await handleOrgaEquipmentCatalogSave(req, res);
+      case "artist-equipment-get":
+        return await handleArtistEquipmentGet(req, res);
+      case "artist-equipment-save":
+        return await handleArtistEquipmentSave(req, res);
+      case "orga-equipment-overview":
+        return await handleOrgaEquipmentOverview(req, res);
+      case "orga-equipment-grant":
+        return await handleOrgaEquipmentGrant(req, res);
+      case "orga-venue-allocation-save":
+        return await handleOrgaVenueAllocationSave(req, res);
+      case "orga-venue-allocation-delete":
+        return await handleOrgaVenueAllocationDelete(req, res);
+      case "orga-venue-delivery-point":
+        return await handleOrgaVenueDeliveryPoint(req, res);
+      case "orga-equipment-freeze":
+        return await handleOrgaEquipmentFreeze(req, res);
+      case "orga-order-meta-save":
+        return await handleOrgaOrderMetaSave(req, res);
+      case "orga-order-pdf":
+        return await handleOrgaOrderPdf(req, res);
+      case "orga-order-send":
+        return await handleOrgaOrderSend(req, res);
+      case "referent-overview":
+        return await handleReferentOverview(req, res);
+      case "referent-confirm":
+        return await handleReferentConfirm(req, res);
+      case "artist-jourj-get":
+        return await handleArtistJourJGet(req, res);
+      case "artist-jourj-declare":
+        return await handleArtistJourJDeclare(req, res);
+      case "orga-returns-overview":
+        return await handleOrgaReturnsOverview(req, res);
+      case "orga-return-resolve":
+        return await handleOrgaReturnResolve(req, res);
+      case "orga-returns-send-report":
+        return await handleOrgaReturnsSendReport(req, res);
       default:
         return res.status(404).json({ error: "Action inconnue", code: "UNKNOWN_ACTION" });
     }

@@ -364,3 +364,121 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Utilitaires de mise en page Phase 4+ */
+.bo-v4 .bo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bo-v4 .bo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bo-v4 .bo-h1,
+.bo-v4 .bo-h2,
+.bo-v4 .bo-h3 {
+  font-family: 'Lora', Georgia, serif;
+  color: var(--bo-navy);
+}
+
+.bo-v4 .bo-h1 { font-size: 20px; font-weight: 700; }
+.bo-v4 .bo-h2 { font-size: 18px; font-weight: 700; }
+.bo-v4 .bo-h3 { font-size: 16px; font-weight: 600; }
+
+.bo-v4 .bo-muted {
+  color: var(--bo-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.bo-v4 .bo-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bo-navy);
+  margin-bottom: 4px;
+}
+
+.bo-v4 .bo-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--bo-input-border);
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--bo-navy);
+}
+
+.bo-v4 .bo-input:focus {
+  outline: none;
+  border-color: var(--bo-navy);
+  box-shadow: 0 0 0 3px #ffd9c4;
+}
+
+.bo-v4 .bo-btn-primary {
+  background: var(--bo-navy);
+  color: #ffffff;
+  border-color: var(--bo-navy);
+}
+
+.bo-v4 .bo-btn-secondary {
+  background: #ffffff;
+  color: var(--bo-navy);
+  border-color: var(--bo-input-border);
+}
+
+.bo-v4 .bo-btn-ghost {
+  background: transparent;
+  color: var(--bo-blue);
+  border-color: transparent;
+  padding: 0 10px;
+}
+
+.bo-v4 .bo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eef2f9;
+  color: var(--bo-navy);
+}
+
+.bo-v4 .bo-banner {
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.bo-v4 .bo-banner-ok {
+  background: #eaf7ee;
+  border: 1px solid #b8e2c4;
+  color: #1e5a30;
+}
+
+.bo-v4 .bo-banner-error {
+  background: #fdecec;
+  border: 1px solid #f5bcbc;
+  color: #8b1e1e;
+}
+
+.bo-v4 .bo-banner-warn {
+  background: #fff1e0;
+  border: 1px solid #f3c99a;
+  color: #5a3200;
+}
+
+.bo-v4 .bo-banner-info {
+  background: #f3f5fb;
+  border: 1px solid #cfd8ef;
+  color: var(--bo-navy);
+}
