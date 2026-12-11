@@ -88,8 +88,20 @@ export class BoClientError extends Error {
   }
 }
 
-async function boCall<T>(action: string, init: RequestInit = {}): Promise<T> {
-  const res = await apiFetch(`/api/bo?action=${encodeURIComponent(action)}`, {
+async function boCall<T>(
+  action: string,
+  init: RequestInit = {},
+  params?: Record<string, string | undefined>
+): Promise<T> {
+  const qs = new URLSearchParams({ action });
+  if (params) {
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== "") {
+        qs.set(key, value);
+      }
+    }
+  }
+  const res = await apiFetch(`/api/bo?${qs.toString()}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -202,8 +214,11 @@ export function fetchApplicationDetail(profileId: string | null): Promise<{
   profile: BoArtistProfileSummary | null;
   application: BoApplicationDetail | null;
 }> {
-  const qs = profileId ? `&profileId=${encodeURIComponent(profileId)}` : "";
-  return boCall(`application-get${qs}`, { method: "GET" });
+  return boCall(
+    "application-get",
+    { method: "GET" },
+    profileId ? { profileId } : undefined
+  );
 }
 
 export function saveApplication(payload: ApplicationSavePayload): Promise<{

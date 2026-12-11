@@ -282,7 +282,7 @@ export default function BoArtistAuth() {
             </div>
 
             <div className="bo-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <strong style={{ fontSize: 17 }}>Avez-vous déjà participé à 1 Hall 1 Artiste ?</strong>
+              <strong style={{ fontSize: 17 }}>Avez-vous déjà participé à 1 Hall 1 Artiste&nbsp;?</strong>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button
                   type="button"
