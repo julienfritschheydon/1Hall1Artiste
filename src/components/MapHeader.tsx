@@ -12,6 +12,7 @@ interface MapHeaderProps {
   showAmbianceButton?: boolean;
   isLocationActive?: boolean;
   isAmbianceActive?: boolean;
+  leftExtraSlot?: React.ReactNode;
   rightSlot?: React.ReactNode;
 }
 
@@ -24,6 +25,7 @@ export function MapHeader({
   showAmbianceButton = true,
   isLocationActive = false,
   isAmbianceActive = false,
+  leftExtraSlot,
   rightSlot
 }: MapHeaderProps) {
   const toDiscoverCount = totalCount - visitedCount;
@@ -72,6 +74,8 @@ export function MapHeader({
               {isAmbianceActive ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
             </button>
           )}
+
+          {leftExtraSlot}
         </div>
 
         {/* Compteur de progression - Style maquette */}

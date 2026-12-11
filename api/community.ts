@@ -1,10 +1,13 @@
 // POST   → soumission d'une contribution galerie (public, validé, écrit via secret).
 // DELETE  → suppression (modération) : exige l'en-tête x-mod-key == MODERATION_SECRET.
+// ?scope=rallye-stats (GET admin / POST public) → statistiques anonymes du Rallye BD
+//   (fusionné ici pour respecter la limite de 12 fonctions serverless Vercel Hobby).
 // Les règles RTDB peuvent rester en .write:false ; seul ce endpoint écrit.
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { alertApiError } from "./_alert-email.js";
 import { rtdbPut, rtdbDelete } from "./_firebase.js";
+import { handleRallyeStats } from "./_rallye-stats.js";
 
 const PATH = "community-photos";
 
@@ -25,11 +28,15 @@ function clean(v: unknown, max: number): string {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-mod-key");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-mod-key");
   if (req.method === "OPTIONS") return res.status(204).end();
 
   try {
+    const scope = Array.isArray(req.query.scope) ? req.query.scope[0] : req.query.scope;
+    if (scope === "rallye-stats") {
+      return await handleRallyeStats(req, res);
+    }
     if (req.method === "POST") {
       const b = (req.body || {}) as Record<string, unknown>;
       const imageUrl = safeHttpUrl(b.imageUrl);

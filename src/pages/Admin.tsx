@@ -21,6 +21,7 @@ import { EventManagement } from "@/components/admin/EventManagement";
 import { GuideCodesAdmin } from "@/components/admin/GuideCodesAdmin";
 import { GuideNamesAdmin } from "@/components/admin/GuideNamesAdmin";
 import { ArtistAdmin } from "@/components/admin/ArtistAdmin";
+import { RallyeStatsAdmin } from "@/components/admin/RallyeStatsAdmin";
 
 // Créer un logger pour le composant Admin
 const logger = createLogger('Admin');
@@ -304,6 +305,7 @@ export default function Admin() {
             <TabsTrigger value="artists" className="text-xs md:text-sm px-2 py-1 flex-shrink-0">👨‍🎨 Artistes</TabsTrigger>
             <TabsTrigger value="import-export" className="text-xs md:text-sm px-2 py-1 flex-shrink-0">Import/Export</TabsTrigger>
             <TabsTrigger value="guide-codes" className="text-xs md:text-sm px-2 py-1 flex-shrink-0">🔐 Codes Guides</TabsTrigger>
+            <TabsTrigger value="rallye-stats" className="text-xs md:text-sm px-2 py-1 flex-shrink-0">🧭 Stats Rallye</TabsTrigger>
             <TabsTrigger value="reset" className="text-xs md:text-sm px-2 py-1 flex-shrink-0">Reset</TabsTrigger>
           </TabsList>
           
@@ -481,6 +483,11 @@ export default function Admin() {
           <TabsContent value="guide-codes" className="space-y-4">
             <GuideCodesAdmin />
             <GuideNamesAdmin />
+          </TabsContent>
+
+          {/* Onglet Stats Rallye */}
+          <TabsContent value="rallye-stats" className="space-y-4">
+            <RallyeStatsAdmin />
           </TabsContent>
         </Tabs>
       </div>

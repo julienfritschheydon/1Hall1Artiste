@@ -33,6 +33,11 @@ import { unlockAchievement, AchievementType } from "../services/achievements";
 import { AudioGuideButton } from "@/components/AudioGuideButton";
 import { AudioGuidePlayer } from "@/components/AudioGuidePlayer";
 import { MapHeader } from "@/components/MapHeader";
+import {
+  RallyeFirstVisitBanner,
+  RallyeMapBadgeButton,
+  RallyeReturnFloatingPill,
+} from "@/components/rallye/RallyeMapEntry";
 import { TourDetailsModal } from "@/components/TourDetailsModal";
 import { type Tour } from "@/types/visitTypes";
 import { useTours } from "@/hooks/useTours";
@@ -568,6 +573,7 @@ const Map = ({ fullScreen = false }: MapProps) => {
           isAmbianceActive={isAmbianceActive}
           onLocationToggle={toggleLocation}
           onAmbianceToggle={toggleAmbiance}
+          leftExtraSlot={<RallyeMapBadgeButton />}
           rightSlot={
             <ShareButton
               title="Parcours Île Feydeau"
@@ -771,6 +777,12 @@ const Map = ({ fullScreen = false }: MapProps) => {
       {/* Audio Guide Player Global */}
       <AudioGuidePlayer />
       
+      {/* Pastille flottante de retour au Rallye après un détour vers un artiste/événement */}
+      <RallyeReturnFloatingPill />
+
+      {/* Bannière découverte Rallye BD (fermable et persistée dans localStorage) */}
+      <RallyeFirstVisitBanner visible={!activeLocation && !selectedEvent && !selectedTour} />
+
       {/* Bottom Navigation */}
       <BottomNavigation />
       

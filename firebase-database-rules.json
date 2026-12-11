@@ -19,6 +19,10 @@
     "favorites-email-index": {
       ".read": false,
       ".write": false
+    },
+    "rallye-stats": {
+      ".read": false,
+      ".write": false
     }
   }
 }

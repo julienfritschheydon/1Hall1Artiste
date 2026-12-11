@@ -48,6 +48,7 @@ const GuidedTours = lazy(() => import("./pages/GuidedTours"));
 const GuidePortal = lazy(() => import("./pages/GuidePortal"));
 const VisitConfirm = lazy(() => import("./pages/VisitConfirm"));
 const VisitGdpr = lazy(() => import("./pages/VisitGdpr"));
+const Rallye = lazy(() => import("./pages/Rallye"));
 
 const queryClient = new QueryClient();
 
@@ -138,6 +139,7 @@ const AnimatedRoutes: React.FC = () => {
     { path: '/artiste', component: ArtistLogin },
     { path: '/artiste/edit', component: ArtistEdit },
     { path: '/qr', component: QRCodePage },
+    { path: '/rallye', component: Rallye },
   ];
   
   // Vérifier si la page actuelle supporte la navigation par gestes

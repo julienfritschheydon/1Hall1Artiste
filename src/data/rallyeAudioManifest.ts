@@ -1,0 +1,40 @@
+/**
+ * Manifest des clips audio MP3 pré-générés par `scripts/generate-rallye-audio.mjs` (Gemini TTS).
+ * Tant qu'un clipId n'est pas listé ici, `usePierreVoice` utilise directement
+ * `window.speechSynthesis` (fr-FR) sans provoquer de requête HTTP 404.
+ */
+export const RALLYE_STATIC_AUDIO_CLIPS: ReadonlySet<string> = new Set<string>([
+  'q01_obs',
+  'q01_q',
+  'q02_obs',
+  'q02_q',
+  'q03_obs',
+  'q03_q',
+  'q04_obs',
+  'q04_q',
+  'q05_obs',
+  'q05_q',
+  'q06_obs',
+  'q06_q',
+  'q07_obs',
+  'q07_q',
+  'q08_obs',
+  'q08_q',
+  'q09_obs',
+  'q09_q',
+  'q10_obs',
+  'q10_q',
+  'q11_obs',
+  'q11_q',
+  'q12_obs',
+  'q12_q',
+  'q13_obs',
+  'q13_q',
+  'q14_obs',
+  'q14_q',
+  'q15_obs',
+  'q16_obs',
+  'q16_q',
+  'q17_obs',
+  'q17_q',
+]);

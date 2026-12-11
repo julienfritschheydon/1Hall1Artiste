@@ -1,9 +1,10 @@
 // Service Worker for Collectif Feydeau App
-// Version 1.2.1 - Fixed EmailJS CORB issue
+// Version 1.3.0 - Offline Rallye BD (images + audio MP3)
 
-const CACHE_NAME = 'collectif-feydeau-cache-v2';
+const CACHE_NAME = 'collectif-feydeau-cache-v3';
 const SAVED_EVENTS_CACHE_NAME = 'collectif-feydeau-saved-events-v1';
 const IMAGES_CACHE_NAME = 'collectif-feydeau-images-v1';
+const AUDIO_CACHE_NAME = 'collectif-feydeau-audio-v1';
 const NOTIFICATIONS_STORE = 'collectif-feydeau-notifications';
 
 // Détecter si nous sommes en production (GitHub Pages) ou en développement
@@ -43,9 +44,12 @@ const PRECACHE_ASSETS = [
   getPath('/map-feydeau.png'),
   getPath('/onboarding-image.webp'),
   getPath('/Logo.png'),
+  getPath('/images/rallye/pierre/accueil.webp'),
+  getPath('/images/rallye/logo-patrimoine.png'),
   // Ajouter les routes importantes de l'application
   getPath('/events'),
   getPath('/map'),
+  getPath('/rallye'),
   getPath('/saved'),
   getPath('/about')
 ];
@@ -71,6 +75,12 @@ self.addEventListener('install', event => {
         .then(cache => {
           console.log('Service Worker: Initializing images cache');
           return Promise.resolve();
+        }),
+      // Cache pour les clips audio MP3 du Rallye BD
+      caches.open(AUDIO_CACHE_NAME)
+        .then(() => {
+          console.log('Service Worker: Initializing rallye audio cache');
+          return Promise.resolve();
         })
     ])
     .then(() => self.skipWaiting())
@@ -79,7 +89,12 @@ self.addEventListener('install', event => {
 
 // Activate event - clean up old caches
 self.addEventListener('activate', event => {
-  const cacheWhitelist = [CACHE_NAME, SAVED_EVENTS_CACHE_NAME, IMAGES_CACHE_NAME];
+  const cacheWhitelist = [
+    CACHE_NAME,
+    SAVED_EVENTS_CACHE_NAME,
+    IMAGES_CACHE_NAME,
+    AUDIO_CACHE_NAME
+  ];
   
   event.waitUntil(
     caches.keys().then(cacheNames => {
@@ -113,15 +128,18 @@ self.addEventListener('fetch', event => {
   }
   
   // For HTML pages, use a "network-first" strategy
-  if (event.request.headers.get('Accept').includes('text/html')) {
+  const acceptHeader = event.request.headers.get('Accept') || '';
+  if (acceptHeader.includes('text/html')) {
     event.respondWith(
       fetch(event.request)
         .then(response => {
           // Cache the latest version of the page
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseClone);
-          });
+          if (response.ok && response.status === 200) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(event.request, responseClone);
+            });
+          }
           return response;
         })
         .catch(() => {
@@ -134,7 +152,43 @@ self.addEventListener('fetch', event => {
     );
     return;
   }
-  
+
+  // Clips audio MP3 du Rallye : cache-first dédié (ignore les réponses 206 Partial Content)
+  if (event.request.url.includes('/audio/rallye/') && event.request.url.endsWith('.mp3')) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE_NAME).then(cache =>
+        cache.match(event.request, { ignoreVary: true }).then(cachedResponse => {
+          if (cachedResponse) return cachedResponse;
+          return fetch(event.request).then(response => {
+            if (response.ok && response.status === 200) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Images du Rallye BD : cache-first dans IMAGES_CACHE_NAME pour fonctionnement hors-ligne
+  if (event.request.url.includes('/images/rallye/')) {
+    event.respondWith(
+      caches.open(IMAGES_CACHE_NAME).then(cache =>
+        cache.match(event.request).then(cachedResponse => {
+          if (cachedResponse) return cachedResponse;
+          return fetch(event.request).then(response => {
+            if (response.ok && response.status === 200) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          });
+        })
+      )
+    );
+    return;
+  }
+
   // For other assets, use a "cache-first" strategy
   event.respondWith(
     caches.match(event.request)
@@ -147,11 +201,13 @@ self.addEventListener('fetch', event => {
         // Otherwise fetch from network
         return fetch(event.request)
           .then(response => {
-            // Cache the fetched resource
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(event.request, responseClone);
-            });
+            // Cache only full 200 responses
+            if (response.ok && response.status === 200) {
+              const responseClone = response.clone();
+              caches.open(CACHE_NAME).then(cache => {
+                cache.put(event.request, responseClone);
+              });
+            }
             return response;
           })
           .catch(error => {

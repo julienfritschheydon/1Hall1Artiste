@@ -14,7 +14,16 @@ const TEXTURED_CREAM_PATH = getImagePath('/images/background/small/Textured_Crea
 const PLACEHOLDER_IMAGE_PATH = getImagePath('/images/placeholder-image.jpg');
 const PLACEHOLDER_SVG_PATH = getImagePath('/placeholder.svg');
 const FEYDEAU_OLD_PATH = getImagePath('/carte-feydeau - ancienne.png');
+const FEYDEAU_PLAN_PATH = getImagePath('/map-feydeau.png');
 const DEFAULT_EXAMPLE_PATH = getImagePath('/events/expositions/imageExemple.jpg');
+
+/**
+ * Résout le chemin d'une image du Rallye BD (compatible Vercel `/` et GitHub Pages).
+ */
+export function getRallyeImagePath(relativePath: string): string {
+  const normalized = relativePath.startsWith('/') ? relativePath.slice(1) : relativePath;
+  return getImagePath(`/images/rallye/${normalized}`);
+}
 
 // Chemins relatifs des images (sans préfixe de base)
 export const IMAGE_PATHS = {
@@ -34,9 +43,10 @@ export const IMAGE_PATHS = {
     SVG: PLACEHOLDER_SVG_PATH,
   },
   
-  // Cartes et plans (seulement celle utilisée)
+  // Cartes et plans
   MAPS: {
     FEYDEAU_OLD: FEYDEAU_OLD_PATH,
+    FEYDEAU_PLAN: FEYDEAU_PLAN_PATH,
   },
   
   // Images d'événements par défaut
