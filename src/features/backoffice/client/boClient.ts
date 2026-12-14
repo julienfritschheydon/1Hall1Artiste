@@ -988,3 +988,141 @@ export function sendOrgaReturnsReport(payload: {
 }): Promise<{ ok: boolean; simulated: boolean }> {
   return boCall("orga-returns-send-report", { method: "POST", body: JSON.stringify(payload) });
 }
+
+// =============================================================================
+// Phase 5 — Préparer l'installation (J-30), récap J-7 & Feuille de hall
+// =============================================================================
+
+export interface BoChecklistItem {
+  id: string;
+  application_id: string;
+  venue_fact_id: string | null;
+  label: string;
+  details: string;
+  checked: boolean;
+  checked_at: string | null;
+  orga_reviewed: boolean;
+  sort_order: number;
+}
+
+export interface BoOrgaPrepOverview {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    prep_j30_at: string | null;
+    festival_day1_date: string | null;
+    festival_day2_date: string | null;
+  };
+  venues: Array<{
+    id: string;
+    name: string;
+    address: string;
+    referentName: string;
+    factsCount: number;
+    artists: Array<{
+      applicationId: string;
+      artistName: string;
+      discipline: string;
+      needsElectricity: boolean;
+      nightStorageNeeded: boolean;
+      items: BoChecklistItem[];
+      checkedCount: number;
+      totalCount: number;
+      reviewed: boolean;
+    }>;
+  }>;
+}
+
+export interface BoArtistPrepResponse {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    festival_day1_date: string | null;
+    festival_day2_date: string | null;
+  };
+  applicationId: string | null;
+  daysMode?: string;
+  venue: { id: string; name: string; address: string; zoneName: string } | null;
+  referent: { fullName: string; phone: string; email: string } | null;
+  neighbors: string[];
+  items: BoChecklistItem[];
+  equipmentSummary: string[];
+}
+
+export interface BoHallSheetResponse {
+  edition: {
+    year: number;
+    label: string;
+    delivery_date: string | null;
+    festival_day1_date: string | null;
+    festival_day2_date: string | null;
+  };
+  venue: {
+    id: string;
+    name: string;
+    address: string;
+    deliveryPoint: string;
+    notes: string;
+  };
+  referent: { fullName: string; phone: string; email: string } | null;
+  facts: Array<{
+    id: string;
+    category: string;
+    label: string;
+    details: string;
+    requiresElectricity: boolean;
+  }>;
+  artists: Array<{
+    applicationId: string;
+    artistName: string;
+    discipline: string;
+    zoneName: string;
+    daysMode: string;
+    phone: string;
+    equipment: string[];
+    checklistDone: number;
+    checklistTotal: number;
+  }>;
+  collective: Array<{ label: string; equipment: string[] }>;
+}
+
+export function fetchOrgaPrepOverview(): Promise<BoOrgaPrepOverview> {
+  return boCall("orga-prep-overview", { method: "GET" });
+}
+
+export function generateOrgaPrepChecklists(payload: {
+  venueId?: string;
+  markReviewed?: boolean;
+}): Promise<{ ok: boolean; generatedCount: number; reviewedCount: number }> {
+  return boCall("orga-prep-generate", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function saveOrgaPrepItem(payload: {
+  id?: string;
+  applicationId?: string;
+  label: string;
+  details?: string;
+}): Promise<{ ok: boolean; item: BoChecklistItem }> {
+  return boCall("orga-prep-item-save", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function deleteOrgaPrepItem(id: string): Promise<{ ok: boolean }> {
+  return boCall("orga-prep-item-delete", { method: "POST", body: JSON.stringify({ id }) });
+}
+
+export function fetchArtistPrep(profileId?: string): Promise<BoArtistPrepResponse> {
+  return boCall("artist-prep-get", { method: "GET" }, profileId ? { profileId } : undefined);
+}
+
+export function toggleArtistPrepItem(
+  itemId: string,
+  checked: boolean
+): Promise<{ ok: boolean; item: BoChecklistItem; allDone: boolean }> {
+  return boCall("artist-prep-toggle", { method: "POST", body: JSON.stringify({ itemId, checked }) });
+}
+
+export function fetchHallSheet(venueId: string): Promise<BoHallSheetResponse> {
+  return boCall("hall-sheet-get", { method: "GET" }, { venueId });
+}

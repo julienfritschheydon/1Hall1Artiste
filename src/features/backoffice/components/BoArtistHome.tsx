@@ -13,6 +13,7 @@ import {
 import { BoArtistConcertSlot } from "./BoArtistConcertSlot";
 import { BoArtistEquipment } from "./BoArtistEquipment";
 import { BoArtistJourJ } from "./BoArtistJourJ";
+import { BoArtistPrep } from "./BoArtistPrep";
 import { BoArtistVenue } from "./BoArtistVenue";
 import { BoInstallApp } from "./BoInstallApp";
 
@@ -55,7 +56,7 @@ export function BoArtistHome({
 }: BoArtistHomeProps) {
   const [profileId, setProfileId] = useState<string>(initialProfileId);
   const [activeTab, setActiveTab] = useState<ArtistTab>("accueil");
-  const [jourjView, setJourjView] = useState<"jourj" | "equipment">("jourj");
+  const [jourjView, setJourjView] = useState<"jourj" | "equipment" | "prep">("jourj");
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [dismissInstall, setDismissInstall] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -281,6 +282,9 @@ export function BoArtistHome({
                   onClick={() => {
                     if (data.currentTask?.code === "confirm_venue" || data.currentTask?.code === "choose_concert_slot") {
                       setActiveTab("lieu");
+                    } else if (data.currentTask?.code === "prep_j30" || data.currentTask?.code === "recap_j7") {
+                      setJourjView("prep");
+                      setActiveTab("jourj");
                     } else if (data.currentTask?.code === "request_equipment") {
                       setJourjView("equipment");
                       setActiveTab("jourj");
@@ -444,11 +448,36 @@ export function BoArtistHome({
               profileId={profileId}
               onBack={() => setJourjView("jourj")}
             />
-          ) : (
-            <BoArtistJourJ
+          ) : jourjView === "prep" ? (
+            <BoArtistPrep
               profileId={profileId}
-              onOpenEquipment={() => setJourjView("equipment")}
+              onBack={() => setJourjView("jourj")}
             />
+          ) : (
+            <div className="bo-stack">
+              <div className="bo-row" style={{ gap: 8 }}>
+                <button
+                  type="button"
+                  className="bo-btn bo-btn-secondary"
+                  style={{ flex: 1, fontSize: 14 }}
+                  onClick={() => setJourjView("prep")}
+                >
+                  Préparer mon installation
+                </button>
+                <button
+                  type="button"
+                  className="bo-btn bo-btn-secondary"
+                  style={{ flex: 1, fontSize: 14 }}
+                  onClick={() => setJourjView("equipment")}
+                >
+                  Demande matériel
+                </button>
+              </div>
+              <BoArtistJourJ
+                profileId={profileId}
+                onOpenEquipment={() => setJourjView("equipment")}
+              />
+            </div>
           )
         )}
       </main>

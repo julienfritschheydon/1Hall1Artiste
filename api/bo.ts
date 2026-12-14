@@ -63,6 +63,15 @@ import {
   handleOrgaOrderSend,
 } from "./_bo/orderHandlers.js";
 import {
+  handleArtistPrepGet,
+  handleArtistPrepToggle,
+  handleHallSheetGet,
+  handleOrgaPrepGenerate,
+  handleOrgaPrepItemDelete,
+  handleOrgaPrepItemSave,
+  handleOrgaPrepOverview,
+} from "./_bo/prepHandlers.js";
+import {
   handleArtistPlacementRespond,
   handleArtistVenueGet,
   handleOrgaPlacementList,
@@ -192,6 +201,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return await handleOrgaReturnResolve(req, res);
       case "orga-returns-send-report":
         return await handleOrgaReturnsSendReport(req, res);
+      case "orga-prep-overview":
+        return await handleOrgaPrepOverview(req, res);
+      case "orga-prep-generate":
+        return await handleOrgaPrepGenerate(req, res);
+      case "orga-prep-item-save":
+        return await handleOrgaPrepItemSave(req, res);
+      case "orga-prep-item-delete":
+        return await handleOrgaPrepItemDelete(req, res);
+      case "artist-prep-get":
+        return await handleArtistPrepGet(req, res);
+      case "artist-prep-toggle":
+        return await handleArtistPrepToggle(req, res);
+      case "hall-sheet-get":
+        return await handleHallSheetGet(req, res);
       default:
         return res.status(404).json({ error: "Action inconnue", code: "UNKNOWN_ACTION" });
     }

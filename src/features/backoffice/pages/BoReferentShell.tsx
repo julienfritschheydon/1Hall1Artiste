@@ -10,6 +10,7 @@ import {
   type BoReferentOverview,
   type BoSessionResponse,
 } from "../client/boClient";
+import { BoHallSheet } from "../components/BoHallSheet";
 import "../theme.css";
 
 type DayTab = "delivery" | "pickup" | "return";
@@ -28,6 +29,7 @@ export const BoReferentShell: React.FC = () => {
   const [discType, setDiscType] = useState<"missing" | "damaged" | "other">("missing");
   const [discNote, setDiscNote] = useState("");
   const [discPhoto, setDiscPhoto] = useState<string>("");
+  const [hallSheetVenueId, setHallSheetVenueId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -162,7 +164,11 @@ export const BoReferentShell: React.FC = () => {
         {error && <div className="bo-banner bo-banner-error">{error}</div>}
         {notice && <div className="bo-banner bo-banner-ok">{notice}</div>}
 
-        {!loading && data && (
+        {!loading && data && hallSheetVenueId && (
+          <BoHallSheet venueId={hallSheetVenueId} onClose={() => setHallSheetVenueId(null)} />
+        )}
+
+        {!loading && data && !hallSheetVenueId && (
           <>
             <div className="bo-row" style={{ gap: 8 }}>
               <button
@@ -203,6 +209,14 @@ export const BoReferentShell: React.FC = () => {
                       <h2 className="bo-h2" style={{ margin: 0 }}>{v.name}</h2>
                       <div className="bo-muted" style={{ fontSize: "0.85rem" }}>{v.deliveryPoint}</div>
                     </div>
+                    <button
+                      type="button"
+                      className="bo-btn bo-btn-secondary"
+                      style={{ minHeight: 36, padding: "0 10px", fontSize: 13 }}
+                      onClick={() => setHallSheetVenueId(v.id)}
+                    >
+                      Feuille de hall
+                    </button>
                   </div>
 
                   {day === "delivery" && (
