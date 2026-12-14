@@ -9,13 +9,14 @@ import { BoOrgaConcerts } from "../components/BoOrgaConcerts";
 import { BoOrgaDeroule } from "../components/BoOrgaDeroule";
 import { BoOrgaEquipment } from "../components/BoOrgaEquipment";
 import { BoOrgaHome } from "../components/BoOrgaHome";
+import { BoOrgaMessages } from "../components/BoOrgaMessages";
 import { BoOrgaPlacement } from "../components/BoOrgaPlacement";
 import { BoOrgaPrep } from "../components/BoOrgaPrep";
 import { BoOrgaSelection } from "../components/BoOrgaSelection";
 import "../theme.css";
 
 type OrgaTab = "accueil" | "artistes" | "concerts" | "materiel" | "deroule";
-type ArtistesSubTab = "selection" | "placement" | "venues" | "prep";
+type ArtistesSubTab = "selection" | "placement" | "venues" | "prep" | "messages";
 
 export default function BoOrgaShell() {
   const navigate = useNavigate();
@@ -102,6 +103,7 @@ export default function BoOrgaShell() {
                   ["placement", "Placer"],
                   ["venues", "Lieux"],
                   ["prep", "J-30"],
+                  ["messages", "Messages"],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -129,6 +131,7 @@ export default function BoOrgaShell() {
             {artistesSubTab === "placement" && <BoOrgaPlacement mode="placement" />}
             {artistesSubTab === "venues" && <BoOrgaPlacement mode="venues" />}
             {artistesSubTab === "prep" && <BoOrgaPrep />}
+            {artistesSubTab === "messages" && <BoOrgaMessages />}
           </>
         )}
 

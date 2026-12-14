@@ -1126,3 +1126,94 @@ export function toggleArtistPrepItem(
 export function fetchHallSheet(venueId: string): Promise<BoHallSheetResponse> {
   return boCall("hall-sheet-get", { method: "GET" }, { venueId });
 }
+
+// =============================================================================
+// Phase 6 — Messagerie unifiée artiste ↔ orga & e-mails entrants
+// =============================================================================
+
+export interface BoMessageItem {
+  id: string;
+  conversation_id: string;
+  author_role: "artist" | "orga" | "referent" | "system" | "assistant";
+  source: "app" | "email";
+  context_screen: string;
+  subject: string;
+  body: string;
+  external_email_url: string | null;
+  created_at: string;
+}
+
+export interface BoConversationSummary {
+  id: string;
+  artistProfileId: string | null;
+  title: string;
+  discipline: string;
+  unassignedEmail: string | null;
+  unreadByOrga: number;
+  lastMessageAt: string;
+  lastSnippet: string;
+  lastSource: string;
+}
+
+export function fetchArtistMessages(profileId?: string): Promise<{
+  conversation: { id: string; unread_by_artist: number };
+  messages: BoMessageItem[];
+}> {
+  return boCall("artist-messages-get", { method: "GET" }, profileId ? { profileId } : undefined);
+}
+
+export function sendArtistMessage(payload: {
+  profileId?: string;
+  body: string;
+  contextScreen?: string;
+}): Promise<{ ok: boolean; message: BoMessageItem }> {
+  return boCall("artist-message-send", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function fetchOrgaConversations(): Promise<{
+  conversations: BoConversationSummary[];
+  totalUnread: number;
+  unassignedCount: number;
+  profiles: Array<{ id: string; displayName: string; discipline: string }>;
+}> {
+  return boCall("orga-conversations-list", { method: "GET" });
+}
+
+export function fetchOrgaConversation(params: {
+  conversationId?: string;
+  profileId?: string;
+}): Promise<{
+  conversation: { id: string; artist_profile_id: string | null; unassigned_email: string | null };
+  messages: BoMessageItem[];
+}> {
+  const query: Record<string, string> = {};
+  if (params.conversationId) query.conversationId = params.conversationId;
+  if (params.profileId) query.profileId = params.profileId;
+  return boCall("orga-conversation-get", { method: "GET" }, query);
+}
+
+export function sendOrgaMessage(payload: {
+  conversationId: string;
+  body: string;
+  sendEmailCopy?: boolean;
+}): Promise<{ ok: boolean; message: BoMessageItem; emailSent: boolean }> {
+  return boCall("orga-message-send", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function assignOrgaConversation(
+  conversationId: string,
+  artistProfileId: string
+): Promise<{ ok: boolean; conversationId: string }> {
+  return boCall("orga-conversation-assign", {
+    method: "POST",
+    body: JSON.stringify({ conversationId, artistProfileId }),
+  });
+}
+
+export function importInboundEmail(payload: {
+  from: string;
+  subject?: string;
+  body: string;
+}): Promise<{ ok: boolean; matched: boolean; conversationId: string }> {
+  return boCall("inbound-email", { method: "POST", body: JSON.stringify(payload) });
+}
