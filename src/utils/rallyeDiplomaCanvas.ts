@@ -236,70 +236,51 @@ export async function renderDiplomaToCanvas(
   return canvas;
 }
 
+function buildDiplomaFileName(crewName: string): string {
+  const slug = (crewName.trim() || 'equipage')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `diplome-feydeau-${slug || 'equipage'}.png`;
+}
+
+export interface DiplomaExportResult {
+  ok: boolean;
+  method: 'share' | 'download' | 'error';
+  message: string;
+  dataUrl?: string;
+  fileName?: string;
+}
+
 /**
- * Exporte le diplôme en PNG (partage natif sur mobile si disponible, sinon téléchargement direct).
+ * Génère et télécharge directement le diplôme PNG (PC & mobile, sans forcer la feuille de partage),
+ * et renvoie aussi `dataUrl` pour l'afficher immédiatement en aperçu sur mobile.
  */
 export async function exportDiplomaPng(
   options: DiplomaRenderOptions
-): Promise<{ ok: boolean; method: 'share' | 'download' | 'error'; message: string }> {
+): Promise<DiplomaExportResult> {
   try {
     const canvas = await renderDiplomaToCanvas(options);
-    const slug = (options.crewName.trim() || 'equipage')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    const fileName = `diplome-feydeau-${slug || 'equipage'}.png`;
-
-    // Tente le partage natif uniquement sur appareil tactile mobile (iOS / Android)
-    const isCoarsePointer =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(pointer: coarse)').matches;
-
-    if (
-      isCoarsePointer &&
-      typeof navigator !== 'undefined' &&
-      typeof navigator.share === 'function'
-    ) {
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), 'image/png')
-      );
-      if (blob) {
-        const file = new File([blob], fileName, { type: 'image/png' });
-        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              title: "Diplôme — À l'abordage de l'île Feydeau",
-              text: `Équipage ${options.crewName} · Rallye de l'île Feydeau (1Hall1Artiste)`,
-              files: [file],
-            });
-            return { ok: true, method: 'share', message: 'Diplôme prêt à être partagé ou enregistré !' };
-          } catch (shareErr) {
-            if (shareErr instanceof Error && shareErr.name === 'AbortError') {
-              return { ok: false, method: 'share', message: 'Partage annulé.' };
-            }
-            // Sinon, repli silencieux vers le téléchargement direct ci-dessous
-          }
-        }
-      }
-    }
-
-    // Fallback universel : téléchargement PNG direct
+    const fileName = buildDiplomaFileName(options.crewName);
     const dataUrl = canvas.toDataURL('image/png');
+
     const link = document.createElement('a');
     link.download = fileName;
     link.href = dataUrl;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    return { ok: true, method: 'download', message: 'Diplôme PNG téléchargé !' };
+
+    return {
+      ok: true,
+      method: 'download',
+      message: 'Diplôme PNG téléchargé !',
+      dataUrl,
+      fileName,
+    };
   } catch (err) {
-    // Si l'utilisateur annule la feuille de partage native, ce n'est pas une erreur fatale
-    if (err instanceof Error && err.name === 'AbortError') {
-      return { ok: false, method: 'share', message: 'Partage annulé.' };
-    }
     logError(err instanceof Error ? err : new Error(String(err)), {
       module: 'rallyeDiplomaCanvas',
       action: 'exportDiplomaPng',
@@ -308,6 +289,66 @@ export async function exportDiplomaPng(
       ok: false,
       method: 'error',
       message: "Impossible de générer l'image sur cet appareil.",
+    };
+  }
+}
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, base64] = dataUrl.split(',');
+  const mimeMatch = header.match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+/**
+ * Partage le diplôme PNG déjà généré via la feuille de partage native (bouton explicite « Partager »).
+ */
+export async function shareDiplomaPng(
+  dataUrl: string,
+  crewName: string,
+  fileName?: string
+): Promise<DiplomaExportResult> {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
+    return {
+      ok: false,
+      method: 'error',
+      message: 'Le partage natif est indisponible sur ce navigateur.',
+    };
+  }
+  try {
+    const blob = dataUrlToBlob(dataUrl);
+    const resolvedName = fileName || buildDiplomaFileName(crewName);
+    const file = new File([blob], resolvedName, { type: 'image/png' });
+    if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+      return {
+        ok: false,
+        method: 'error',
+        message: 'Le partage de fichier image est indisponible sur cet appareil.',
+      };
+    }
+    await navigator.share({
+      title: "Diplôme — À l'abordage de l'île Feydeau",
+      text: `Équipage ${crewName} · Rallye de l'île Feydeau (1Hall1Artiste)`,
+      files: [file],
+    });
+    return { ok: true, method: 'share', message: 'Diplôme partagé !' };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { ok: false, method: 'share', message: 'Partage annulé.' };
+    }
+    logError(err instanceof Error ? err : new Error(String(err)), {
+      module: 'rallyeDiplomaCanvas',
+      action: 'shareDiplomaPng',
+    });
+    return {
+      ok: false,
+      method: 'error',
+      message: 'Impossible de partager le diplôme sur cet appareil.',
     };
   }
 }

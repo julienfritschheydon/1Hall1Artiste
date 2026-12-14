@@ -13,7 +13,7 @@ import {
 import { CrewShieldIcon, RallyeStampIcon } from '@/components/rallye/RallyeStamps';
 import { analytics } from '@/services/firebaseAnalytics';
 import { trackRallyeStat } from '@/services/rallyeStatsService';
-import { exportDiplomaPng } from '@/utils/rallyeDiplomaCanvas';
+import { exportDiplomaPng, shareDiplomaPng } from '@/utils/rallyeDiplomaCanvas';
 
 interface RallyeDiplomaProps {
   solvedCount: number;
@@ -39,6 +39,10 @@ export const RallyeDiploma: React.FC<RallyeDiplomaProps> = ({
   const [exportMsg, setExportMsg] = useState('');
   const [exporting, setExporting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [previewPng, setPreviewPng] = useState<{ dataUrl: string; fileName: string } | null>(null);
+
+  const canNativeShare =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const today = new Date().toLocaleDateString('fr-FR', {
     day: 'numeric',
@@ -58,6 +62,9 @@ export const RallyeDiploma: React.FC<RallyeDiplomaProps> = ({
     setExporting(false);
     setExportMsg(result.message);
     if (result.ok) {
+      if (result.dataUrl && result.fileName) {
+        setPreviewPng({ dataUrl: result.dataUrl, fileName: result.fileName });
+      }
       analytics.trackFeatureUse('rallye_diploma_downloaded', {
         method: result.method,
         solvedCount: displayedCount,
@@ -67,6 +74,12 @@ export const RallyeDiploma: React.FC<RallyeDiplomaProps> = ({
         rank,
       });
     }
+  };
+
+  const handleShare = async () => {
+    if (!previewPng) return;
+    const res = await shareDiplomaPng(previewPng.dataUrl, activeCrewName, previewPng.fileName);
+    setExportMsg(res.message);
   };
 
   return (
@@ -260,6 +273,68 @@ export const RallyeDiploma: React.FC<RallyeDiplomaProps> = ({
           </div>
         )}
       </div>
+      {/* Modale d'aperçu direct du PNG généré (permet de voir & enregistrer sur mobile) */}
+      {previewPng && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Aperçu du diplôme PNG"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3"
+          style={{ background: 'rgba(15, 23, 42, 0.92)' }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] flex flex-col gap-2.5">
+            <div className="flex items-center justify-between text-white">
+              <span className="text-xs font-extrabold">
+                Diplôme PNG prêt · Appui long pour enregistrer dans Photos
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewPng(null)}
+                aria-label="Fermer l'aperçu du diplôme"
+                className="w-8 h-8 rounded-full bg-white text-[#1A2138] font-extrabold text-sm shrink-0 flex items-center justify-center"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden rounded-2xl">
+              <img
+                src={previewPng.dataUrl}
+                alt={`Diplôme PNG de l'équipage ${activeCrewName}`}
+                className="max-h-[72dvh] w-auto object-contain rounded-2xl block"
+                style={{ border: '2px solid #FFFFFF' }}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href={previewPng.dataUrl}
+                download={previewPng.fileName}
+                className="bd-btn flex-1 py-2.5 text-center text-xs font-extrabold text-white"
+                style={{ background: 'var(--terra)' }}
+              >
+                📥 Enregistrer le PNG
+              </a>
+              {canNativeShare && (
+                <button
+                  type="button"
+                  onClick={() => void handleShare()}
+                  className="bd-btn px-3.5 py-2.5 text-xs font-extrabold"
+                  style={{ background: 'var(--gold)', color: 'var(--ink)' }}
+                >
+                  📤 Partager
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPreviewPng(null)}
+                className="bd-btn px-3.5 py-2.5 bg-white text-xs font-extrabold"
+                style={{ color: 'var(--ink)' }}
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
