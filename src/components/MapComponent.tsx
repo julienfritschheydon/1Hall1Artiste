@@ -339,29 +339,19 @@ export const MapComponent: React.FC<MapComponentProps> = ({
           cursor: !readOnly ? 'pointer' : 'default'
         }}
       >
-        {/* Utiliser une div avec background-image comme solution de secours */}
-        <div
-          className="w-full h-full"
-          style={{
-            backgroundImage: `url(${IMAGE_PATHS.MAPS.FEYDEAU_OLD})`,
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            backgroundSize: 'contain',
-            opacity: 0.9,
-            pointerEvents: 'none' // Empêcher l'interaction avec l'image
+        <img 
+          src={IMAGE_PATHS.MAPS.FEYDEAU_OLD} 
+          alt="Plan de l'Île Feydeau" 
+          width={MAP_WIDTH}
+          height={MAP_HEIGHT}
+          loading="eager"
+          decoding="async"
+          {...({ fetchpriority: "high" } as Record<string, string>)}
+          className="w-full h-full object-contain opacity-90 pointer-events-none select-none"
+          onError={() => {
+            logger.error('Erreur de chargement de l\'image de la carte', { online: isOnline() });
           }}
-        >
-          {/* Image cachée pour détecter les erreurs de chargement */}
-          <img 
-            src={IMAGE_PATHS.MAPS.FEYDEAU_OLD} 
-            alt="Plan de l'Île Feydeau" 
-            className="hidden"
-            onError={(e) => {
-              logger.error('Erreur de chargement de l\'image de la carte', { online: isOnline() });
-              // L'image d'arrière-plan sera toujours visible même si cette image échoue
-            }}
-          />
-        </div>
+        />
       </div>
       
       {/* Points sur la carte */}

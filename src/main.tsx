@@ -1,6 +1,8 @@
 import './utils/productionConsole'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
+import './styles/theme.css'
+import './styles/design-system.css'
 import './index.css'
 import './styles/animations.css'
 import './styles/responsive.css'

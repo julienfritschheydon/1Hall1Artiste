@@ -76,7 +76,7 @@
 
 /* === FONDS D'ÉCRAN === */
 .bg-textured-cream {
-  background-image: url('/1Hall1Artiste/images/background/small/Textured%20Cream%20Background.jpg');
+  background-image: url('/images/background/small/Textured_Cream_Background.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -84,21 +84,21 @@
 }
 
 .bg-artistic-brush {
-  background-image: url('/images/background/small/Artistic Brush Stroke Background.jpg');
+  background-image: url('/images/background/small/Artistic_Brush_Stroke_Background.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
 .bg-historical-parchment {
-  background-image: url('/images/background/small/Historical Parchment Background.jpg');
+  background-image: url('/images/background/small/Historical_Parchment_Background.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
 .bg-historical-detailed {
-  background-image: url('/images/background/small/Detailed Historical Background.jpg');
+  background-image: url('/images/background/small/Detailed_Historical_Background.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

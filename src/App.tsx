@@ -1,16 +1,12 @@
 import React, { useEffect, useState, useRef, lazy, Suspense } from "react";
-import { initEmailJS, checkAndSendErrors, setupGlobalErrorHandler } from "./services/errorTracking";
-import { initFirebaseAnalytics } from "./services/firebaseConfig";
-import { analytics, EventAction } from "./services/firebaseAnalytics";
 import { Toaster } from "@/components/ui/toaster";
-import { Celebration } from "./components/Celebration";
+const Celebration = lazy(() => import("./components/Celebration").then((m) => ({ default: m.Celebration })));
 import { AchievementType, getAchievementCelebrationMessage } from "./services/achievements";
 import { AudioPlayer } from "./components/AudioPlayer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Routes, Route, useLocation, Navigate, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { HashRouter } from "react-router-dom/dist/index";
-import { AnimatePresence } from "framer-motion";
 
 // Contextes
 import { NavigationProvider } from "./contexts/NavigationContext";
@@ -24,12 +20,10 @@ import { UpdateAvailableBanner } from "./components/UpdateAvailableBanner";
 
 // Utilitaires
 import { registerServiceWorker } from "./utils/serviceWorkerRegistration";
-import { preloadAllOfflineData } from "./services/offlineService";
-import { initFavoritesSync } from "./services/favoritesSync";
+
+const loadAnalytics = () => import("./services/firebaseAnalytics");
 
 // Pages — chargées à la demande (code-splitting par route).
-// SplashScreen reste en statique car affiché au tout premier rendu.
-import SplashScreen from "./pages/SplashScreen";
 const Map = lazy(() => import("./pages/Map"));
 const Program = lazy(() => import("./pages/Program"));
 const Donate = lazy(() => import("./pages/Donate"));
@@ -68,35 +62,7 @@ interface RouteConfig {
  */
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const prevPathRef = useRef<string>(location.pathname);
-  
-  // Vérifier si le splash screen a déjà été vu
-  const hasSeenSplash = () => {
-    try {
-      return localStorage.getItem('hasSeenSplash') === 'true';
-    } catch {
-      return false;
-    }
-  };
-
-  // État pour l'écran d'accueil
-  const [showSplash, setShowSplash] = useState<boolean>(!hasSeenSplash());
-  
-  // Gérer la fin de l'écran d'accueil
-  const handleSplashComplete = () => {
-    setShowSplash(false);
-    try {
-      localStorage.setItem('hasSeenSplash', 'true');
-    } catch (error) {
-      console.warn('[App] Could not save splash screen state:', error);
-    }
-    // Rester sur la page actuelle au lieu de rediriger vers /map
-    // Si on est sur la racine, aller vers /map
-    if (location.pathname === '/') {
-      navigate('/map', { replace: true });
-    }
-  };
   
 
   // Track route changes for analytics
@@ -104,7 +70,9 @@ const AnimatedRoutes: React.FC = () => {
     const previousPath = prevPathRef.current;
     const currentPath = location.pathname;
     if (previousPath !== currentPath) {
-      analytics.trackRouteChange(previousPath, currentPath);
+      loadAnalytics().then(({ analytics }) => {
+        analytics.trackRouteChange(previousPath, currentPath);
+      });
       prevPathRef.current = currentPath;
     }
   }, [location.pathname]);
@@ -150,12 +118,6 @@ const AnimatedRoutes: React.FC = () => {
   
   // Vérifier si la page actuelle supporte la navigation par gestes
   const isSwipeablePage = isSwipeableRoute(location.pathname);
-
-  // Ne pas imposer le SplashScreen visiteur sur l'espace artiste / orga / référent
-  const isBackofficeRoute =
-    location.pathname.startsWith('/artiste') ||
-    location.pathname.startsWith('/orga') ||
-    location.pathname.startsWith('/referent');
   
   // Fonction pour rendre une route avec le bon wrapper
   const renderRouteElement = (Component: React.ComponentType, enableSwipe: boolean = false): React.ReactElement => (
@@ -164,22 +126,12 @@ const AnimatedRoutes: React.FC = () => {
     </AnimatedPageTransition>
   );
   
-  // Si l'écran d'accueil est actif, le montrer au lieu des routes
-  if (showSplash && !isBackofficeRoute) {
-    return (
-      <SplashScreen 
-        onComplete={handleSplashComplete} 
-      />
-    );
-  }
-  
   return (
     <Suspense fallback={
       <div className="flex items-center justify-center min-h-screen">
         <div className="w-8 h-8 border-2 border-gray-300 border-t-[#ff7a45] rounded-full animate-spin" />
       </div>
     }>
-    <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         {/* La racine envoie toujours vers la carte (l'URL tapée est respectée) */}
         <Route path="/" element={<Navigate to="/map" replace />} />
@@ -208,7 +160,6 @@ const AnimatedRoutes: React.FC = () => {
         {/* Route 404 */}
         <Route path="*" element={renderRouteElement(NotFound)} />
       </Routes>
-    </AnimatePresence>
     </Suspense>
   );
 };
@@ -299,42 +250,63 @@ const App: React.FC = () => {
     
     // Initialiser le service worker
     registerServiceWorker();
-    
-    // Initialiser le suivi des erreurs
-    setupGlobalErrorHandler();
-    initEmailJS();
-    
-    // Initialiser Firebase Analytics (nouveau système)
-    initFirebaseAnalytics();
-    console.log('[App] Firebase Analytics initialisé');
 
-    // Synchronisation des favoris (backup serveur, fire-and-forget)
-    initFavoritesSync();
-    
-    // Démarrer une nouvelle session analytics
-    analytics.startSession();
-    
-    // Suivre l'événement de démarrage de l'application (Firebase)
-    analytics.trackFeatureUse('app_start', {
-      timestamp: new Date().toISOString(),
-      referrer: document.referrer || 'direct'
-    });
-    
-    // Vérifier et envoyer les erreurs toutes les 30 minutes
-    // Synchroniser également les données d'analyse
-    const errorCheckInterval = setInterval(() => {
+    let errorCheckInterval: ReturnType<typeof setInterval> | undefined;
+    let cancelled = false;
+
+    const initDeferredServices = async () => {
+      if (cancelled) return;
+      const [
+        { initEmailJS, checkAndSendErrors, setupGlobalErrorHandler },
+        { initFirebaseAnalytics },
+        { analytics },
+        { initFavoritesSync },
+        { preloadAllOfflineData },
+      ] = await Promise.all([
+        import("./services/errorTracking"),
+        import("./services/firebaseConfig"),
+        loadAnalytics(),
+        import("./services/favoritesSync"),
+        import("./services/offlineService"),
+      ]);
+      if (cancelled) return;
+
+      setupGlobalErrorHandler();
+      initEmailJS();
+      initFirebaseAnalytics();
+      initFavoritesSync();
+
+      analytics.startSession();
+      analytics.trackFeatureUse('app_start', {
+        timestamp: new Date().toISOString(),
+        referrer: document.referrer || 'direct'
+      });
+
+      errorCheckInterval = setInterval(() => {
+        checkAndSendErrors();
+      }, 30 * 60 * 1000);
       checkAndSendErrors();
-    }, 30 * 60 * 1000);
-    
-    // Vérifier et envoyer les erreurs stockées
-    checkAndSendErrors();
+      preloadAllOfflineData();
+    };
 
-    // Précharger les données hors ligne
-    preloadAllOfflineData();
-    
-    // Nettoyer la session analytics à la fermeture
+    const scheduleIdle =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback
+        : (cb: () => void) => window.setTimeout(cb, 1000);
+    const cancelIdle =
+      typeof window.cancelIdleCallback === "function"
+        ? window.cancelIdleCallback
+        : window.clearTimeout;
+
+    const idleId = scheduleIdle(() => {
+      void initDeferredServices();
+    });
+
     return () => {
-      analytics.endSession();
+      cancelled = true;
+      cancelIdle(idleId);
+      if (errorCheckInterval) clearInterval(errorCheckInterval);
+      loadAnalytics().then(({ analytics }) => analytics.endSession());
     };
   }, []);
 
@@ -347,13 +319,17 @@ const App: React.FC = () => {
         const nav = navEntries[0];
         const loadTime = nav.loadEventEnd - nav.startTime;
         if (isFinite(loadTime) && loadTime >= 0) {
-          analytics.trackPerformance(EventAction.LOAD_TIME, Math.round(loadTime));
+          loadAnalytics().then(({ analytics, EventAction }) =>
+            analytics.trackPerformance(EventAction.LOAD_TIME, Math.round(loadTime))
+          );
         }
       } else if ((performance as Performance & { timing?: PerformanceTiming }).timing) {
         const t = (performance as Performance & { timing?: PerformanceTiming }).timing as PerformanceTiming;
         const loadTime = t.loadEventEnd - t.navigationStart;
         if (isFinite(loadTime) && loadTime >= 0) {
-          analytics.trackPerformance(EventAction.LOAD_TIME, Math.round(loadTime));
+          loadAnalytics().then(({ analytics, EventAction }) =>
+            analytics.trackPerformance(EventAction.LOAD_TIME, Math.round(loadTime))
+          );
         }
       }
 
@@ -363,9 +339,13 @@ const App: React.FC = () => {
           for (const entry of list.getEntries()) {
             const name = entry.name;
             if (name === 'first-paint') {
-              analytics.trackPerformance(EventAction.FIRST_PAINT, Math.round(entry.startTime));
+              loadAnalytics().then(({ analytics, EventAction }) =>
+                analytics.trackPerformance(EventAction.FIRST_PAINT, Math.round(entry.startTime))
+              );
             } else if (name === 'first-contentful-paint') {
-              analytics.trackPerformance(EventAction.FIRST_CONTENTFUL_PAINT, Math.round(entry.startTime));
+              loadAnalytics().then(({ analytics, EventAction }) =>
+                analytics.trackPerformance(EventAction.FIRST_CONTENTFUL_PAINT, Math.round(entry.startTime))
+              );
             }
           }
         });
@@ -378,10 +358,12 @@ const App: React.FC = () => {
           for (const entry of list.getEntries() as PerformanceEventTiming[]) {
             const fid = entry.processingStart - entry.startTime;
             if (isFinite(fid) && fid >= 0) {
-              analytics.trackPerformance(EventAction.FIRST_INPUT_DELAY, Math.round(fid), {
-                name: entry.name,
-                duration: Math.round(entry.duration)
-              });
+              loadAnalytics().then(({ analytics, EventAction }) =>
+                analytics.trackPerformance(EventAction.FIRST_INPUT_DELAY, Math.round(fid), {
+                  name: entry.name,
+                  duration: Math.round(entry.duration)
+                })
+              );
             }
           }
         });
@@ -410,12 +392,14 @@ const App: React.FC = () => {
                 <AppContent />
                 <OfflineIndicator />
                 {celebration.show && (
-                  <Celebration 
-                    trigger={celebration.show} 
-                    message={celebration.message} 
-                    duration={5000}
-                    onComplete={() => setCelebration({ show: false, message: '' })}
-                  />
+                  <Suspense fallback={null}>
+                    <Celebration 
+                      trigger={celebration.show} 
+                      message={celebration.message} 
+                      duration={5000}
+                      onComplete={() => setCelebration({ show: false, message: '' })}
+                    />
+                  </Suspense>
                 )}
               </NavigationProvider>
             </HashRouter>
