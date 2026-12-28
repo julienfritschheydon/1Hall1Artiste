@@ -13,6 +13,8 @@ import {
 import { BoArtistConcertSlot } from "./BoArtistConcertSlot";
 import { BoArtistEquipment } from "./BoArtistEquipment";
 import { BoArtistJourJ } from "./BoArtistJourJ";
+import { BoArtistMessages } from "./BoArtistMessages";
+import { BoArtistPrep } from "./BoArtistPrep";
 import { BoArtistVenue } from "./BoArtistVenue";
 import { BoInstallApp } from "./BoInstallApp";
 
@@ -55,7 +57,8 @@ export function BoArtistHome({
 }: BoArtistHomeProps) {
   const [profileId, setProfileId] = useState<string>(initialProfileId);
   const [activeTab, setActiveTab] = useState<ArtistTab>("accueil");
-  const [jourjView, setJourjView] = useState<"jourj" | "equipment">("jourj");
+  const [jourjView, setJourjView] = useState<"jourj" | "equipment" | "prep">("jourj");
+  const [messagesOpen, setMessagesOpen] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [dismissInstall, setDismissInstall] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -221,7 +224,15 @@ export function BoArtistHome({
         {loading && <span className="bo-hint">Chargement de votre espace…</span>}
         {error && <div className="bo-alert-error" role="alert">{error}</div>}
 
-        {!loading && data && activeTab === "accueil" && (
+        {!loading && data && messagesOpen && (
+          <BoArtistMessages
+            profileId={profileId}
+            contextScreen={activeTab}
+            onBack={() => setMessagesOpen(false)}
+          />
+        )}
+
+        {!loading && data && !messagesOpen && activeTab === "accueil" && (
           <>
             {/* Une seule tâche mise en avant à la fois */}
             {data.currentTask ? (
@@ -281,6 +292,9 @@ export function BoArtistHome({
                   onClick={() => {
                     if (data.currentTask?.code === "confirm_venue" || data.currentTask?.code === "choose_concert_slot") {
                       setActiveTab("lieu");
+                    } else if (data.currentTask?.code === "prep_j30" || data.currentTask?.code === "recap_j7") {
+                      setJourjView("prep");
+                      setActiveTab("jourj");
                     } else if (data.currentTask?.code === "request_equipment") {
                       setJourjView("equipment");
                       setActiveTab("jourj");
@@ -311,7 +325,7 @@ export function BoArtistHome({
               </section>
             )}
 
-            {/* Entrée messagerie (branchée en Phase 6) */}
+            {/* Entrée messagerie unifiée (L6.1) */}
             <button
               type="button"
               className="bo-list"
@@ -324,7 +338,7 @@ export function BoArtistHome({
                 color: "#1a2138",
                 cursor: "pointer",
               }}
-              onClick={() => setActiveTab("lieu")}
+              onClick={() => setMessagesOpen(true)}
             >
               <span
                 style={{
@@ -430,7 +444,7 @@ export function BoArtistHome({
           </>
         )}
 
-        {!loading && data && activeTab === "lieu" && (
+        {!loading && data && !messagesOpen && activeTab === "lieu" && (
           data.profile.proposition_type === "Concert / musique" ? (
             <BoArtistConcertSlot profileId={profileId} />
           ) : (
@@ -438,17 +452,42 @@ export function BoArtistHome({
           )
         )}
 
-        {!loading && data && activeTab === "jourj" && (
+        {!loading && data && !messagesOpen && activeTab === "jourj" && (
           jourjView === "equipment" ? (
             <BoArtistEquipment
               profileId={profileId}
               onBack={() => setJourjView("jourj")}
             />
-          ) : (
-            <BoArtistJourJ
+          ) : jourjView === "prep" ? (
+            <BoArtistPrep
               profileId={profileId}
-              onOpenEquipment={() => setJourjView("equipment")}
+              onBack={() => setJourjView("jourj")}
             />
+          ) : (
+            <div className="bo-stack">
+              <div className="bo-row" style={{ gap: 8 }}>
+                <button
+                  type="button"
+                  className="bo-btn bo-btn-secondary"
+                  style={{ flex: 1, fontSize: 14 }}
+                  onClick={() => setJourjView("prep")}
+                >
+                  Préparer mon installation
+                </button>
+                <button
+                  type="button"
+                  className="bo-btn bo-btn-secondary"
+                  style={{ flex: 1, fontSize: 14 }}
+                  onClick={() => setJourjView("equipment")}
+                >
+                  Demande matériel
+                </button>
+              </div>
+              <BoArtistJourJ
+                profileId={profileId}
+                onOpenEquipment={() => setJourjView("equipment")}
+              />
+            </div>
           )
         )}
       </main>
@@ -457,24 +496,33 @@ export function BoArtistHome({
       <nav className="bo-tabbar" aria-label="Navigation artiste">
         <button
           type="button"
-          className={activeTab === "accueil" ? "bo-tb on" : "bo-tb"}
-          onClick={() => setActiveTab("accueil")}
+          className={!messagesOpen && activeTab === "accueil" ? "bo-tb on" : "bo-tb"}
+          onClick={() => {
+            setMessagesOpen(false);
+            setActiveTab("accueil");
+          }}
         >
           <Home size={22} />
           <span>Accueil</span>
         </button>
         <button
           type="button"
-          className={activeTab === "lieu" ? "bo-tb on" : "bo-tb"}
-          onClick={() => setActiveTab("lieu")}
+          className={!messagesOpen && activeTab === "lieu" ? "bo-tb on" : "bo-tb"}
+          onClick={() => {
+            setMessagesOpen(false);
+            setActiveTab("lieu");
+          }}
         >
           <MapPin size={22} />
           <span>Mon lieu</span>
         </button>
         <button
           type="button"
-          className={activeTab === "jourj" ? "bo-tb on" : "bo-tb"}
-          onClick={() => setActiveTab("jourj")}
+          className={!messagesOpen && activeTab === "jourj" ? "bo-tb on" : "bo-tb"}
+          onClick={() => {
+            setMessagesOpen(false);
+            setActiveTab("jourj");
+          }}
         >
           <Package size={22} />
           <span>Jour J</span>

@@ -86,6 +86,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
+      {...(priority ? ({ fetchpriority: 'high' } as Record<string, string>) : {})}
       onLoad={() => setLoaded(true)}
       onError={() => setError(true)}
       className={className}

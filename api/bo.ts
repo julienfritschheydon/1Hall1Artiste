@@ -58,10 +58,28 @@ import {
   handleReferentOverview,
 } from "./_bo/handoverHandlers.js";
 import {
+  handleArtistMessageSend,
+  handleArtistMessagesGet,
+  handleInboundEmail,
+  handleOrgaConversationAssign,
+  handleOrgaConversationGet,
+  handleOrgaConversationsList,
+  handleOrgaMessageSend,
+} from "./_bo/messagingHandlers.js";
+import {
   handleOrgaOrderMetaSave,
   handleOrgaOrderPdf,
   handleOrgaOrderSend,
 } from "./_bo/orderHandlers.js";
+import {
+  handleArtistPrepGet,
+  handleArtistPrepToggle,
+  handleHallSheetGet,
+  handleOrgaPrepGenerate,
+  handleOrgaPrepItemDelete,
+  handleOrgaPrepItemSave,
+  handleOrgaPrepOverview,
+} from "./_bo/prepHandlers.js";
 import {
   handleArtistPlacementRespond,
   handleArtistVenueGet,
@@ -192,6 +210,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return await handleOrgaReturnResolve(req, res);
       case "orga-returns-send-report":
         return await handleOrgaReturnsSendReport(req, res);
+      case "orga-prep-overview":
+        return await handleOrgaPrepOverview(req, res);
+      case "orga-prep-generate":
+        return await handleOrgaPrepGenerate(req, res);
+      case "orga-prep-item-save":
+        return await handleOrgaPrepItemSave(req, res);
+      case "orga-prep-item-delete":
+        return await handleOrgaPrepItemDelete(req, res);
+      case "artist-prep-get":
+        return await handleArtistPrepGet(req, res);
+      case "artist-prep-toggle":
+        return await handleArtistPrepToggle(req, res);
+      case "hall-sheet-get":
+        return await handleHallSheetGet(req, res);
+      case "artist-messages-get":
+        return await handleArtistMessagesGet(req, res);
+      case "artist-message-send":
+        return await handleArtistMessageSend(req, res);
+      case "orga-conversations-list":
+        return await handleOrgaConversationsList(req, res);
+      case "orga-conversation-get":
+        return await handleOrgaConversationGet(req, res);
+      case "orga-message-send":
+        return await handleOrgaMessageSend(req, res);
+      case "orga-conversation-assign":
+        return await handleOrgaConversationAssign(req, res);
+      case "inbound-email":
+        return await handleInboundEmail(req, res);
       default:
         return res.status(404).json({ error: "Action inconnue", code: "UNKNOWN_ACTION" });
     }

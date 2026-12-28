@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 // Define main routes in the same order as the navigation bar
@@ -116,15 +115,10 @@ export function AnimatedPageTransition({
   };
   
   return (
-    <motion.div
+    <div
       className="animated-page-transition"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      variants={activeVariants}
-      custom={swipeDirection}
       key={location.pathname}
       style={{ 
         width: '100%', 
@@ -135,7 +129,7 @@ export function AnimatedPageTransition({
       }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 

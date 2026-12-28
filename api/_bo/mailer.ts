@@ -50,8 +50,9 @@ export async function sendTransactionalEmail(input: SendMailInput): Promise<Send
     subject: input.subject,
     html: input.html,
   };
+  const replyTo = input.replyTo || process.env.RESEND_REPLY_TO_EMAIL || "";
   if (input.text) body.text = input.text;
-  if (input.replyTo) body.reply_to = input.replyTo;
+  if (replyTo) body.reply_to = replyTo;
   if (input.attachments && input.attachments.length > 0) {
     body.attachments = input.attachments;
   }

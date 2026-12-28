@@ -988,3 +988,232 @@ export function sendOrgaReturnsReport(payload: {
 }): Promise<{ ok: boolean; simulated: boolean }> {
   return boCall("orga-returns-send-report", { method: "POST", body: JSON.stringify(payload) });
 }
+
+// =============================================================================
+// Phase 5 — Préparer l'installation (J-30), récap J-7 & Feuille de hall
+// =============================================================================
+
+export interface BoChecklistItem {
+  id: string;
+  application_id: string;
+  venue_fact_id: string | null;
+  label: string;
+  details: string;
+  checked: boolean;
+  checked_at: string | null;
+  orga_reviewed: boolean;
+  sort_order: number;
+}
+
+export interface BoOrgaPrepOverview {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    prep_j30_at: string | null;
+    festival_day1_date: string | null;
+    festival_day2_date: string | null;
+  };
+  venues: Array<{
+    id: string;
+    name: string;
+    address: string;
+    referentName: string;
+    factsCount: number;
+    artists: Array<{
+      applicationId: string;
+      artistName: string;
+      discipline: string;
+      needsElectricity: boolean;
+      nightStorageNeeded: boolean;
+      items: BoChecklistItem[];
+      checkedCount: number;
+      totalCount: number;
+      reviewed: boolean;
+    }>;
+  }>;
+}
+
+export interface BoArtistPrepResponse {
+  edition: {
+    id: string;
+    year: number;
+    label: string;
+    festival_day1_date: string | null;
+    festival_day2_date: string | null;
+  };
+  applicationId: string | null;
+  daysMode?: string;
+  venue: { id: string; name: string; address: string; zoneName: string } | null;
+  referent: { fullName: string; phone: string; email: string } | null;
+  neighbors: string[];
+  items: BoChecklistItem[];
+  equipmentSummary: string[];
+}
+
+export interface BoHallSheetResponse {
+  edition: {
+    year: number;
+    label: string;
+    delivery_date: string | null;
+    festival_day1_date: string | null;
+    festival_day2_date: string | null;
+  };
+  venue: {
+    id: string;
+    name: string;
+    address: string;
+    deliveryPoint: string;
+    notes: string;
+  };
+  referent: { fullName: string; phone: string; email: string } | null;
+  facts: Array<{
+    id: string;
+    category: string;
+    label: string;
+    details: string;
+    requiresElectricity: boolean;
+  }>;
+  artists: Array<{
+    applicationId: string;
+    artistName: string;
+    discipline: string;
+    zoneName: string;
+    daysMode: string;
+    phone: string;
+    equipment: string[];
+    checklistDone: number;
+    checklistTotal: number;
+  }>;
+  collective: Array<{ label: string; equipment: string[] }>;
+}
+
+export function fetchOrgaPrepOverview(): Promise<BoOrgaPrepOverview> {
+  return boCall("orga-prep-overview", { method: "GET" });
+}
+
+export function generateOrgaPrepChecklists(payload: {
+  venueId?: string;
+  markReviewed?: boolean;
+}): Promise<{ ok: boolean; generatedCount: number; reviewedCount: number }> {
+  return boCall("orga-prep-generate", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function saveOrgaPrepItem(payload: {
+  id?: string;
+  applicationId?: string;
+  label: string;
+  details?: string;
+}): Promise<{ ok: boolean; item: BoChecklistItem }> {
+  return boCall("orga-prep-item-save", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function deleteOrgaPrepItem(id: string): Promise<{ ok: boolean }> {
+  return boCall("orga-prep-item-delete", { method: "POST", body: JSON.stringify({ id }) });
+}
+
+export function fetchArtistPrep(profileId?: string): Promise<BoArtistPrepResponse> {
+  return boCall("artist-prep-get", { method: "GET" }, profileId ? { profileId } : undefined);
+}
+
+export function toggleArtistPrepItem(
+  itemId: string,
+  checked: boolean
+): Promise<{ ok: boolean; item: BoChecklistItem; allDone: boolean }> {
+  return boCall("artist-prep-toggle", { method: "POST", body: JSON.stringify({ itemId, checked }) });
+}
+
+export function fetchHallSheet(venueId: string): Promise<BoHallSheetResponse> {
+  return boCall("hall-sheet-get", { method: "GET" }, { venueId });
+}
+
+// =============================================================================
+// Phase 6 — Messagerie unifiée artiste ↔ orga & e-mails entrants
+// =============================================================================
+
+export interface BoMessageItem {
+  id: string;
+  conversation_id: string;
+  author_role: "artist" | "orga" | "referent" | "system" | "assistant";
+  source: "app" | "email";
+  context_screen: string;
+  subject: string;
+  body: string;
+  external_email_url: string | null;
+  created_at: string;
+}
+
+export interface BoConversationSummary {
+  id: string;
+  artistProfileId: string | null;
+  title: string;
+  discipline: string;
+  unassignedEmail: string | null;
+  unreadByOrga: number;
+  lastMessageAt: string;
+  lastSnippet: string;
+  lastSource: string;
+}
+
+export function fetchArtistMessages(profileId?: string): Promise<{
+  conversation: { id: string; unread_by_artist: number };
+  messages: BoMessageItem[];
+}> {
+  return boCall("artist-messages-get", { method: "GET" }, profileId ? { profileId } : undefined);
+}
+
+export function sendArtistMessage(payload: {
+  profileId?: string;
+  body: string;
+  contextScreen?: string;
+}): Promise<{ ok: boolean; message: BoMessageItem }> {
+  return boCall("artist-message-send", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function fetchOrgaConversations(): Promise<{
+  conversations: BoConversationSummary[];
+  totalUnread: number;
+  unassignedCount: number;
+  profiles: Array<{ id: string; displayName: string; discipline: string }>;
+}> {
+  return boCall("orga-conversations-list", { method: "GET" });
+}
+
+export function fetchOrgaConversation(params: {
+  conversationId?: string;
+  profileId?: string;
+}): Promise<{
+  conversation: { id: string; artist_profile_id: string | null; unassigned_email: string | null };
+  messages: BoMessageItem[];
+}> {
+  const query: Record<string, string> = {};
+  if (params.conversationId) query.conversationId = params.conversationId;
+  if (params.profileId) query.profileId = params.profileId;
+  return boCall("orga-conversation-get", { method: "GET" }, query);
+}
+
+export function sendOrgaMessage(payload: {
+  conversationId: string;
+  body: string;
+  sendEmailCopy?: boolean;
+}): Promise<{ ok: boolean; message: BoMessageItem; emailSent: boolean }> {
+  return boCall("orga-message-send", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function assignOrgaConversation(
+  conversationId: string,
+  artistProfileId: string
+): Promise<{ ok: boolean; conversationId: string }> {
+  return boCall("orga-conversation-assign", {
+    method: "POST",
+    body: JSON.stringify({ conversationId, artistProfileId }),
+  });
+}
+
+export function importInboundEmail(payload: {
+  from: string;
+  subject?: string;
+  body: string;
+}): Promise<{ ok: boolean; matched: boolean; conversationId: string }> {
+  return boCall("inbound-email", { method: "POST", body: JSON.stringify(payload) });
+}

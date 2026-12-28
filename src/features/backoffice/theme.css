@@ -482,3 +482,16 @@
   border: 1px solid #cfd8ef;
   color: var(--bo-navy);
 }
+
+@media print {
+  .bo-v4 .bo-top,
+  .bo-v4 .bo-tabbar,
+  .bo-v4 .bo-no-print {
+    display: none !important;
+  }
+  .bo-v4,
+  .bo-v4-shell {
+    background: #ffffff !important;
+    max-width: 100% !important;
+  }
+}

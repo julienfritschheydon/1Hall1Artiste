@@ -5,15 +5,15 @@
 import { getImagePath } from '../utils/imagePaths';
 
 // Chemins calculés une seule fois au chargement du module pour éviter les re-renders
-const PARCHMENT_PATH = getImagePath('/images/background/small/Historical_Parchment_Background_Portrait.jpg');
-const PARCHMENT_LANDSCAPE_PATH = getImagePath('/images/background/small/Historical_Parchment_Background.jpg');
-const DETAILED_HISTORICAL_PATH = getImagePath('/images/background/small/Detailed_Historical_Background.jpg');
-const DETAILED_HISTORICAL_PORTRAIT_PATH = getImagePath('/images/background/small/Detailed_Historical_Background_Portrait.jpg');
-const ARTISTIC_BRUSH_PATH = getImagePath('/images/background/small/Artistic_Brush_Stroke_Background.jpg');
-const TEXTURED_CREAM_PATH = getImagePath('/images/background/small/Textured_Cream_Background.jpg');
+const PARCHMENT_PATH = getImagePath('/images/background/small/Historical_Parchment_Background_Portrait.webp');
+const PARCHMENT_LANDSCAPE_PATH = getImagePath('/images/background/small/Historical_Parchment_Background.webp');
+const DETAILED_HISTORICAL_PATH = getImagePath('/images/background/small/Detailed_Historical_Background.webp');
+const DETAILED_HISTORICAL_PORTRAIT_PATH = getImagePath('/images/background/small/Detailed_Historical_Background_Portrait.webp');
+const ARTISTIC_BRUSH_PATH = getImagePath('/images/background/small/Artistic_Brush_Stroke_Background.webp');
+const TEXTURED_CREAM_PATH = getImagePath('/images/background/small/Textured_Cream_Background.webp');
 const PLACEHOLDER_IMAGE_PATH = getImagePath('/images/placeholder-image.jpg');
 const PLACEHOLDER_SVG_PATH = getImagePath('/placeholder.svg');
-const FEYDEAU_OLD_PATH = getImagePath('/carte-feydeau - ancienne.png');
+const FEYDEAU_OLD_PATH = getImagePath('/carte-feydeau-ancienne.webp');
 const FEYDEAU_PLAN_PATH = getImagePath('/map-feydeau.png');
 const DEFAULT_EXAMPLE_PATH = getImagePath('/events/expositions/imageExemple.jpg');
 
