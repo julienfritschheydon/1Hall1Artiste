@@ -289,22 +289,29 @@ const App: React.FC = () => {
       preloadAllOfflineData();
     };
 
-    const scheduleIdle =
-      typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback
-        : (cb: () => void) => window.setTimeout(cb, 1000);
-    const cancelIdle =
-      typeof window.cancelIdleCallback === "function"
-        ? window.cancelIdleCallback
-        : window.clearTimeout;
+    let rafId1 = 0;
+    let rafId2 = 0;
+    let idleId: number | undefined;
 
-    const idleId = scheduleIdle(() => {
-      void initDeferredServices();
-    });
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(() => {
+        void initDeferredServices();
+      });
+    } else {
+      rafId1 = window.requestAnimationFrame(() => {
+        rafId2 = window.requestAnimationFrame(() => {
+          void initDeferredServices();
+        });
+      });
+    }
 
     return () => {
       cancelled = true;
-      cancelIdle(idleId);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (rafId1) window.cancelAnimationFrame(rafId1);
+      if (rafId2) window.cancelAnimationFrame(rafId2);
       if (errorCheckInterval) clearInterval(errorCheckInterval);
       loadAnalytics().then(({ analytics }) => analytics.endSession());
     };

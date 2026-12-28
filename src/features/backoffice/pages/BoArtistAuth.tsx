@@ -127,7 +127,7 @@ export default function BoArtistAuth() {
       setDevCodeHint(res.devCode ?? null);
       setDigits(["", "", "", "", "", ""]);
       setStep("code");
-      window.setTimeout(() => digitRefs.current[0]?.focus(), 50);
+      window.requestAnimationFrame(() => digitRefs.current[0]?.focus());
     } catch (err) {
       if (err instanceof BoClientError && err.code === "OTP_COOLDOWN" && err.retryAfterSeconds) {
         setCooldown(err.retryAfterSeconds);
